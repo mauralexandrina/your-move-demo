@@ -1,0 +1,365 @@
+// Your Move demo: a single-page, dependency-free prototype.
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const state = {
+    i: 0,
+    route: "dinner",
+    notifs: {},            // id -> "approved" | "skipped"
+    deckPos: 0,
+    choices: {},           // card id -> option id
+    log: [
+      { id: "seed1", tier: "low", icon: "↻", text: "Reordered dish soap, $9", why: "Notification. Went ahead at 6 PM after notice.", time: "Mon 6:00 PM", undoable: false },
+      { id: "seed2", tier: "med", icon: "✓", text: "Booked Christmas dinner for 4, Dec 25 7 PM", why: "Your Move card. You picked the suggested option.", time: "Sun 9:12 PM", undoable: true }
+    ],
+    autopilot: false,
+    flightOk: false,
+    tiers: Object.fromEntries(SETTINGS.map((s) => [s.id, s.tier])),
+    never: Object.fromEntries(NEVER.map((n) => [n, true])),
+    toast: null
+  };
+
+  const screenEl = $("#screen");
+  const notesEl = $("#notes");
+
+  const addLog = (entry) => {
+    const id = "l" + Date.now() + Math.random().toString(16).slice(2, 6);
+    state.log.unshift({ id, time: "Just now", undoable: true, ...entry });
+    return id;
+  };
+  const undoLog = (id) => {
+    const e = state.log.find((x) => x.id === id);
+    if (e) e.undone = true;
+  };
+
+  function showToast(msg, logId) {
+    state.toast = { msg, logId };
+    clearTimeout(showToast.t);
+    showToast.t = setTimeout(() => { state.toast = null; render(); }, 5000);
+  }
+
+  const statusBar = (dark) => `<div class="status" style="${dark ? "color:#fff" : ""}"><span>9:41</span><span>●●● ▮</span></div>`;
+  const appbar = (h, p) => `<div class="appbar"><h1>${h}</h1>${p ? `<p>${p}</p>` : ""}</div>`;
+  const pill = (tier) => `<span class="pill ${tier}">${TIERS[tier].name}</span>`;
+  const facts = (list) => `<dl class="facts">${list.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+
+  // ---------- screens ----------
+  const views = {
+    cover() {
+      return `<div class="cover">
+        ${statusBar()}
+        <span class="pill med" style="align-self:flex-start">Concept</span>
+        <h1>Your Move</h1>
+        <p class="muted">Muse already does the legwork. What it can't do is decide for you, and today those decisions are scattered.</p>
+        <div class="card">
+          <div class="small muted">Where one task was waiting, in a real account</div>
+          <div class="chips" style="margin-top:8px">
+            <span class="chip">Main chat</span><span class="chip">Goals</span><span class="chip">Ideas</span><span class="chip">Side chat</span><span class="chip">Dashboard</span>
+          </div>
+          <p class="small" style="margin:10px 0 0">A clothing return showed up in three places, each asking for something different. The activity log said it had already failed.</p>
+        </div>
+        <div class="card">
+          <b>Your Move</b>
+          <p class="small muted" style="margin:4px 0 0">One place for everything waiting on you, with each task sent to the lightest surface that is safe for its stakes.</p>
+        </div>
+      </div>`;
+    },
+
+    routing() {
+      const t = ROUTE_TASKS.find((x) => x.id === state.route);
+      return `${statusBar()}${appbar("How Muse routes", "Score each task, then pick the surface")}
+      <div class="body route">
+        <div class="chips">${ROUTE_TASKS.map((x) => `<button class="chip ${x.id === t.id ? "on" : ""}" data-route="${x.id}">${esc(x.label)}</button>`).join("")}</div>
+        <div class="score">
+          <b>${esc(t.label)}</b>
+          <div class="bars">${Object.entries(t.s).map(([k, v]) => `<span>${k}</span><span class="bar"><i style="width:${(v / 3) * 100}%"></i></span>`).join("")}</div>
+          <p class="small muted" style="margin:10px 0 0">Each part is scored 1 to 3. Irreversible or high-money tasks always go to the thread.</p>
+        </div>
+        <div style="text-align:center;font-size:20px">↓</div>
+        <div class="tiers">${["low", "med", "high"].map((k) => `<div class="tier ${k} ${t.tier === k ? "hit" : ""}"><b>${TIERS[k].name}</b>${TIERS[k].desc}</div>`).join("")}</div>
+      </div>`;
+    },
+
+    lock() {
+      const n = LOCK_NOTIFS.map((x) => {
+        const st = state.notifs[x.id];
+        return `<div class="notif">
+          <div class="spread"><span class="app">Your Move · low stakes</span><span class="small muted">now</span></div>
+          <b>${esc(x.title)}</b>
+          <div class="small">${esc(x.body)}</div>
+          ${st ? `<div class="small" style="margin-top:8px;font-weight:600">${st === "approved" ? "✓ Done. Undo in the activity log." : "Skipped. Nothing will happen."}</div>`
+               : `<div class="acts"><button data-notif="${x.id}" data-act="skip">${x.stop}</button><button class="go" data-notif="${x.id}" data-act="go">${x.go}</button></div>`}
+        </div>`;
+      }).join("");
+      return `<div class="lock" style="height:100%;display:flex;flex-direction:column">${statusBar(true)}
+        <div class="clock"><div class="t">9:41</div><div class="d">Tuesday, December 8</div></div>
+        <div style="margin-top:auto;margin-bottom:30px">${n}</div></div>`;
+    },
+
+    deck() {
+      const left = DECK.length - state.deckPos;
+      if (left <= 0) {
+        return `${statusBar()}${appbar("Your Move", "All caught up")}
+          <div class="body"><div class="done"><div class="big">✓</div><h3>Nothing is waiting on you</h3>
+          <p class="muted small">Your choices are in the activity log, where you can undo them.</p>
+          <button class="btn" data-reset-deck>Replay the deck</button></div></div>`;
+      }
+      const dots = DECK.map((_, k) => `<i class="${k === state.deckPos ? "on" : ""}"></i>`).join("");
+      const cards = DECK.slice(state.deckPos, state.deckPos + 2).map((c, k) => deckCard(c, k === 1)).reverse().join("");
+      return `${statusBar()}${appbar("Your Move", `${left} waiting on you · at most 5 at a time`)}
+        <div class="body"><div class="dots">${dots}</div><div class="deckwrap" id="deckwrap">${cards}</div></div>`;
+    },
+
+    detail() {
+      const c = DECK.find((x) => x.id === "dinner");
+      const sel = state.choices[c.id] || "a";
+      return `${statusBar()}${appbar("Card detail", "Saturday dinner for 6")}
+        <div class="body">
+          <div class="card">
+            ${pill("med")} <span class="pill low" style="margin-left:4px">From: ${esc(c.space)}</span>
+            <h4>${esc(c.title)}</h4>
+            ${c.options.map((o) => `<button class="opt ${sel === o.id ? "sel" : ""}" data-detail-opt="${o.id}"><span class="radio"></span><span><b>${esc(o.name)}</b><span>${esc(o.sub)}</span>${o.paid ? `<br><span class="pill paid" style="margin-top:4px">Paid placement</span>` : ""}</span></button>`).join("")}
+            <div class="why"><b>Why this pick.</b> ${esc(c.why)}</div>
+            ${facts([["Approval covers", "6 people, Sat 7:30 PM, up to $50 a person"], ["If any of that changes", "Approval is void and the card returns"], ...c.facts])}
+          </div>
+        </div>`;
+    },
+
+    thread() {
+      return `${statusBar()}${appbar("Muse", "Thread review · high stakes")}
+        <div class="body">
+          <div class="card" style="background:#f2f2ef;box-shadow:none"><span class="small">Muse</span><p style="margin:4px 0 0">This one needs a full look before I book it, because it can't be refunded.</p></div>
+          <div class="card">
+            ${pill("high")}
+            <h4>Boston to Lisbon, round trip</h4>
+            <div class="kv"><span class="muted">Dates</span><b>Mar 14 to Mar 22</b></div>
+            <div class="kv"><span class="muted">Travelers</span><b>Dana, Sam</b></div>
+            <div class="kv"><span class="muted">Fare</span><b>$912 total</b></div>
+            <div class="kv"><span class="muted">Refunds</span><b style="color:var(--risk)">None. Changes cost $200</b></div>
+            <div class="kv"><span class="muted">Card</span><b>Visa ending 4021</b></div>
+            <div class="kv"><span class="muted">If you do nothing</span><b>Not booked</b></div>
+            ${state.flightOk
+              ? `<div style="text-align:center"><div class="faceid ok">✓</div><b>Booked.</b><p class="small muted">Confirmation sent. This one is in the log, without undo.</p></div>`
+              : `<div class="btns"><button class="btn">Ask a question</button><button class="btn go" data-faceid>Confirm with Face ID</button></div>`}
+          </div>
+        </div>`;
+    },
+
+    autopilot() {
+      const a = AUTOPILOT;
+      return `${statusBar()}${appbar("Your Move", "Earned autopilot · phase two")}
+        <div class="body">
+          <div class="card">
+            <span class="pill low">Offer</span>
+            <h4>${esc(a.title)}</h4>
+            <p class="small muted" style="margin:0">${esc(a.lead)}</p>
+            <h3 class="small" style="margin:14px 0 6px">The rules Muse would follow</h3>
+            <ul class="small" style="padding-left:18px;margin:0">${a.conditions.map((c) => `<li style="margin-bottom:4px">${esc(c)}</li>`).join("")}</ul>
+            ${state.autopilot
+              ? `<div class="why" style="background:var(--ok-soft)"><b>Autopilot is on for household reorders.</b> Every order appears in the activity log. Turn it off any time in Controls.</div><div class="btns"><button class="btn" data-autopilot="off">Turn off</button></div>`
+              : `<div class="btns"><button class="btn" data-autopilot="later">Not now</button><button class="btn go" data-autopilot="on">Turn on</button></div>`}
+          </div>
+          <p class="small muted" style="padding:0 4px">Purchases in general, travel and anything on your never-list are not offered for autopilot.</p>
+        </div>`;
+    },
+
+    log() {
+      return `${statusBar()}${appbar("Activity", "Everything Muse did, and why")}
+        <div class="body">${state.log.map((e) => `
+          <div class="logitem ${e.undone ? "undone" : ""}">
+            <div class="ic ${e.tier}">${e.icon}</div>
+            <div style="flex:1"><b style="font-size:14px">${esc(e.text)}</b><div class="small muted">${esc(e.why)}</div><div class="small muted">${esc(e.time)}</div></div>
+            ${e.undoable && !e.undone ? `<button class="btn link" data-undo="${e.id}">Undo</button>` : e.undone ? `<span class="small muted">Undone</span>` : ""}
+          </div>`).join("")}</div>`;
+    },
+
+    settings() {
+      return `${statusBar()}${appbar("Controls", "You decide how much each kind of task needs you")}
+        <div class="body">
+          ${SETTINGS.map((s) => `<div class="setrow"><div class="spread" style="margin-bottom:6px"><b style="font-size:14px">${esc(s.name)}</b>${s.id === "reorders" && state.autopilot ? `<span class="pill low">Autopilot</span>` : ""}</div>
+            <div class="seg">${["low", "med", "high"].map((k) => `<button class="${state.tiers[s.id] === k ? "on" : ""}" data-tier="${s.id}:${k}">${TIERS[k].name}</button>`).join("")}</div></div>`).join("")}
+          <h3 style="font-size:15px;margin:18px 0 4px">Never-list</h3>
+          <p class="small muted" style="margin:0">No approval or autopilot can unlock these.</p>
+          ${NEVER.map((n) => `<div class="never"><span>${esc(n)}</span><span class="small" style="font-weight:700;color:var(--risk)">Never</span></div>`).join("")}
+        </div>`;
+    },
+
+    spaces() {
+      const waiting = SPACE.items.filter((x) => x[2]).length;
+      return `${statusBar()}${appbar(SPACE.name, "A Space you built")}
+        <div class="body">
+          <button class="banner" data-go="deck"><span><b>${waiting} decisions waiting on you</b><br><span class="small" style="opacity:.75">Open them in Your Move</span></span><span>›</span></button>
+          <div class="space">${SPACE.items.map(([n, s, w]) => `<div class="item"><span>${esc(n)}</span><span class="small ${w ? "" : "muted"}" style="${w ? "font-weight:700;color:var(--warn)" : ""}">${esc(s)}</span></div>`).join("")}</div>
+          <p class="small muted" style="padding:10px 4px">Spaces stay organized by topic. Your Move pulls out the items that need a decision, and each card links back here.</p>
+        </div>`;
+    }
+  };
+
+  function deckCard(c, behind) {
+    let inner;
+    if (c.type === "approve") {
+      inner = `${facts(c.facts)}
+        <div class="btns"><button class="btn" data-deck="skip">Skip</button><button class="btn go" data-deck="go">${esc(c.go)}</button></div>`;
+    } else {
+      const sel = state.choices[c.id];
+      inner = c.options.map((o) => `<button class="opt ${sel === o.id ? "sel" : ""}" data-opt="${c.id}:${o.id}"><span class="radio"></span><span><b>${esc(o.name)}</b><span>${esc(o.sub)}</span></span></button>`).join("")
+        + facts(c.facts)
+        + `<div class="btns"><button class="btn" data-deck="skip">Skip for now</button><button class="btn go" data-deck="go" ${sel ? "" : "disabled style='opacity:.4'"}>Confirm</button></div>`;
+    }
+    return `<div class="deckcard ${behind ? "behind" : ""}" ${behind ? "" : 'id="topcard"'}>
+      <div class="card" style="height:100%;overflow-y:auto;margin:0">
+        <div class="spread">${pill(c.tier)}<span class="small muted">From: ${esc(c.space)}</span></div>
+        <h4>${esc(c.title)}</h4>
+        <p class="small muted" style="margin:0">${esc(c.lead)}</p>
+        ${inner}
+        <button class="btn link small" data-why="${c.id}">Details and why this pick</button>
+      </div></div>`;
+  }
+
+  // ---------- actions ----------
+  function deckAction(kind) {
+    const c = DECK[state.deckPos];
+    if (!c) return;
+    const top = $("#topcard");
+    let logId = null;
+    if (kind === "go") {
+      let text;
+      if (c.type === "choose") {
+        const o = c.options.find((x) => x.id === state.choices[c.id]);
+        if (!o) return;
+        text = `${c.title.split(":")[0]}: ${o.name}`;
+      } else text = `${c.go}: ${c.title}`;
+      logId = addLog({ tier: "med", icon: "✓", text, why: `Your Move card from ${c.space}. You approved it.` });
+    } else {
+      logId = addLog({ tier: "med", icon: "–", text: `Skipped: ${c.title}`, why: "Stays in Your Move until its deadline, then follows its stated default.", undoable: false });
+    }
+    if (top) top.classList.add(kind === "go" ? "gone-r" : "gone-l");
+    setTimeout(() => {
+      state.deckPos++;
+      if (kind === "go") showToast("Done. You can undo this.", logId);
+      render();
+    }, 230);
+  }
+
+  function openWhy(id) {
+    const c = DECK.find((x) => x.id === id);
+    const paid = (c.options || []).filter((o) => o.paid);
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.innerHTML = `<div class="panel">
+      <div class="spread"><b>Why this pick</b><button class="btn link" data-close>Close</button></div>
+      <div class="why">${esc(c.why)}</div>
+      ${paid.length ? `<p class="small"><span class="pill paid">Paid placement</span> ${esc(paid.map((o) => o.name).join(", "))} paid to be shown. It is never the suggested option.</p>` : `<p class="small muted">No paid placements on this card.</p>`}
+      ${facts(c.facts)}
+      <p class="small muted">Your approval covers exactly what is shown. If the price, date or recipient changes, Muse asks again.</p>
+    </div>`;
+    sheet.addEventListener("click", (e) => { if (e.target === sheet || e.target.closest("[data-close]")) sheet.remove(); });
+    screenEl.appendChild(sheet);
+  }
+
+  screenEl.addEventListener("click", (e) => {
+    const t = e.target.closest("button, [data-route]");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.route) { state.route = d.route; return render(); }
+    if (d.notif) {
+      const n = LOCK_NOTIFS.find((x) => x.id === d.notif);
+      state.notifs[n.id] = d.act === "go" ? "approved" : "skipped";
+      if (d.act === "go") addLog({ tier: "low", icon: "↻", text: n.title, why: "Notification. You approved it from the lock screen." });
+      return render();
+    }
+    if (d.opt) { const [cid, oid] = d.opt.split(":"); state.choices[cid] = oid; return render(); }
+    if (d.deck) return deckAction(d.deck);
+    if (d.why) return openWhy(d.why);
+    if ("resetDeck" in d) { state.deckPos = 0; state.choices = {}; return render(); }
+    if (d.detailOpt) { state.choices.dinner = d.detailOpt; return render(); }
+    if ("faceid" in d) {
+      t.textContent = "Scanning…"; t.disabled = true;
+      setTimeout(() => { state.flightOk = true; addLog({ tier: "high", icon: "✈", text: "Booked Boston to Lisbon, $912", why: "Thread review. Confirmed with Face ID.", undoable: false }); render(); }, 900);
+      return;
+    }
+    if (d.autopilot) {
+      if (d.autopilot === "on") { state.autopilot = true; addLog({ tier: "low", icon: "⚙", text: "Turned on autopilot for household reorders", why: "Earned autopilot. Cap $50 an order, 1 in 10 spot-checked." }); }
+      if (d.autopilot === "off") state.autopilot = false;
+      if (d.autopilot === "later") showToast("Muse will not ask again for 30 days.");
+      return render();
+    }
+    if (d.undo) {
+      undoLog(d.undo);
+      const e2 = state.log.find((x) => x.id === d.undo);
+      if (e2 && /autopilot/i.test(e2.text)) state.autopilot = false;
+      return render();
+    }
+    if (d.tier) { const [sid, k] = d.tier.split(":"); state.tiers[sid] = k; return render(); }
+    if (d.go) { go(SCREENS.findIndex((s) => s.id === d.go)); }
+    if (d.toastUndo) { undoLog(d.toastUndo); state.toast = null; return render(); }
+  });
+
+  // swipe on the top deck card
+  let drag = null;
+  screenEl.addEventListener("pointerdown", (e) => {
+    const card = e.target.closest("#topcard");
+    if (!card || e.target.closest("button")) return;
+    drag = { x: e.clientX, card };
+    card.style.transition = "none";
+    card.setPointerCapture(e.pointerId);
+  });
+  screenEl.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    drag.card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    const card = drag.card; drag = null;
+    card.style.transition = ""; card.style.transform = "";
+    const c = DECK[state.deckPos];
+    if (dx > 90) {
+      if (c.type === "choose" && !state.choices[c.id]) {
+        const s = c.options.find((o) => o.suggested); state.choices[c.id] = s.id;
+      }
+      deckAction("go");
+    } else if (dx < -90) deckAction("skip");
+  };
+  screenEl.addEventListener("pointerup", endDrag);
+  screenEl.addEventListener("pointercancel", endDrag);
+
+  // ---------- shell ----------
+  function renderNotes() {
+    const n = SCREENS[state.i].notes;
+    notesEl.innerHTML = `<div class="small muted">Screen ${state.i + 1} of ${SCREENS.length}</div>
+      <h2>${esc(n.h)}</h2>${n.p.map((x) => `<p>${esc(x)}</p>`).join("")}
+      ${n.tags.length || n.qs.length ? `<div class="tags">${n.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}${n.qs.map((t) => `<span class="tag q">${esc(t)}</span>`).join("")}</div>` : ""}
+      <h3>Evidence</h3><ul>${n.evidence.map((x) => `<li class="small">${esc(x)}</li>`).join("")}</ul>`;
+  }
+  function renderSteps() {
+    $("#steps").innerHTML = SCREENS.map((s, k) => `<button class="${k === state.i ? "on" : ""}" data-step="${k}"><span class="n">${k + 1}</span><span class="t">${esc(s.title)}</span></button>`).join("");
+  }
+  function render() {
+    const s = SCREENS[state.i];
+    screenEl.innerHTML = views[s.id]() + (state.toast ? `<div class="toast"><span>${esc(state.toast.msg)}</span>${state.toast.logId ? `<button data-toast-undo="${state.toast.logId}">Undo</button>` : ""}</div>` : "");
+    $("#count").textContent = `${state.i + 1} / ${SCREENS.length}`;
+    $("#prev").disabled = state.i === 0;
+    $("#next").textContent = state.i === SCREENS.length - 1 ? "Start over" : "Next";
+  }
+  function go(k) {
+    state.i = (k + SCREENS.length) % SCREENS.length;
+    state.toast = null;
+    location.hash = SCREENS[state.i].id;
+    renderSteps(); renderNotes(); render();
+    screenEl.scrollTop = 0;
+  }
+
+  $("#steps").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) go(+b.dataset.step); });
+  $("#prev").addEventListener("click", () => go(state.i - 1));
+  $("#next").addEventListener("click", () => go(state.i + 1));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") go(state.i + 1);
+    if (e.key === "ArrowLeft") go(state.i - 1);
+  });
+
+  const start = SCREENS.findIndex((s) => s.id === location.hash.slice(1));
+  go(start >= 0 ? start : 0);
+})();

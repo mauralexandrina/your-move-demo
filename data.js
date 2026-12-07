@@ -1,0 +1,233 @@
+// Content for the Your Move demo. All people, places and amounts are fictional,
+// adapted from real Muse tasks and user interviews with details changed.
+
+const USER = { name: "Dana" };
+
+const SCREENS = [
+  {
+    id: "cover", title: "The problem",
+    notes: {
+      h: "Muse finishes the work, then stalls on you",
+      p: [
+        "Muse can track fares, watch job boards, find a dress and chase a refund. Each of those ends in a decision only the user can make, and today that decision is spread across the main chat, side chats, Goals, Ideas and dashboards.",
+        "In our task audit, 4 of the 8 tasks that needed the user appeared in two or more places. All 3 interviewees described a main use that ends in a decision Muse cannot finish alone."
+      ],
+      tags: [], qs: [],
+      evidence: ["Task audit of a real Muse account (Dec 2026)", "3 interviews with current Muse users"]
+    }
+  },
+  {
+    id: "routing", title: "Stakes set the surface",
+    notes: {
+      h: "Each task goes to the lightest surface that is safe for it",
+      p: [
+        "Muse scores every waiting task on five parts: money, reversibility, impact on others, time pressure and how often it happens. The score picks the surface.",
+        "Low and reversible: a one-tap notification. Medium: a decision card in Your Move. High or irreversible: a full review in the thread. Tap a task to see where it lands."
+      ],
+      tags: ["Stakes set the surface"], qs: ["Sara Q1: how granular?"],
+      evidence: ["Cut-offs are a hypothesis we test, not a rule", "Same 1 to 3 scale used in the audit, interviews and survey"]
+    }
+  },
+  {
+    id: "lock", title: "Low stakes: one tap",
+    notes: {
+      h: "Low-stakes, reversible tasks go ahead after notice",
+      p: [
+        "A reorder or a refund follow-up carries everything needed to decide, a deadline and a stated default. If Dana does nothing, the reversible task goes ahead.",
+        "Try Skip or Approve on either notification."
+      ],
+      tags: ["R1 Silence follows reversibility", "R2 Everything needed to decide", "R4 Deadline and default"],
+      qs: ["Sara Q1", "Sara Q3: call to action"],
+      evidence: ["Analogs: Amazon Subscribe & Save, card fraud alerts"]
+    }
+  },
+  {
+    id: "deck", title: "Medium stakes: Your Move",
+    notes: {
+      h: "One deck for everything waiting on you, at most five",
+      p: [
+        "Medium-stakes tasks are batched into one deck with a recommended option. Two kinds of card: approve Muse's plan, or choose among options with one marked Suggested.",
+        "Swipe right to go ahead, left to skip, or use the buttons. Tap Details on any card. Your choices show up in the activity log."
+      ],
+      tags: ["R6 Batch with a recommendation", "R4 Deadline and default"],
+      qs: ["Sara Q3: why this format"],
+      evidence: ["Format and call to action tested separately in test mode (swipe vs list, approve vs choose)"]
+    }
+  },
+  {
+    id: "detail", title: "Card detail",
+    notes: {
+      h: "Why this pick, and what the approval binds to",
+      p: [
+        "Every recommendation shows its reasoning and labels any paid placement. The price shown is a ceiling: if the price, date or recipient changes, the approval is void and the card comes back.",
+      ],
+      tags: ["R2 Everything needed to decide", "R3 Approval binds to the plan", "R5 Reasoning shown"],
+      qs: ["Fairness of AI recommendations"],
+      evidence: ["Analogs: Ramp Policy Agent reasoning, GitHub stale reviews, Subscribe & Save price cap"]
+    }
+  },
+  {
+    id: "thread", title: "High stakes: full review",
+    notes: {
+      h: "Irreversible actions never default to yes",
+      p: [
+        "A $912 non-refundable flight goes to a full review in the thread. No timer, no one-tap path, confirm with Face ID. If Dana does nothing, nothing is booked.",
+      ],
+      tags: ["R1 Irreversible defaults to no"], qs: ["Sara Q1"],
+      evidence: ["Analogs: Apple Ask to Buy (expires to no), card fraud alerts", "Competitors are tightening purchase approval: ChatGPT Wallet asks for Face ID on every purchase"]
+    }
+  },
+  {
+    id: "autopilot", title: "Earned autopilot",
+    notes: {
+      h: "Phase two: autonomy earned from a track record",
+      p: [
+        "After Dana approves the same kind of task several times with no changes, Muse offers to handle it. It starts with reorders and subscriptions, not purchases in general.",
+        "Autopilot comes with written conditions, a spending cap, a random spot-check and the activity log. It switches off by itself if anything changes."
+      ],
+      tags: ["R5 Conditions, spot-check, audit log"], qs: ["Sara Q1: sequence"],
+      evidence: ["Analogs: Expensify auto-approval with a random 5% audit, Ramp policy thresholds", "Muse today only offers Ask for some actions or Always ask"]
+    }
+  },
+  {
+    id: "log", title: "Activity log and undo",
+    notes: {
+      h: "Every action, why it happened, and an undo",
+      p: [
+        "Muse already keeps an activity log. Your Move makes it a control: each entry says which surface it came from and why, and reversible actions can be undone.",
+        "Decisions you made on the earlier screens appear here."
+      ],
+      tags: ["R5 Visible audit log"], qs: ["Trust in AI judgment"],
+      evidence: ["Muse's log today shows failures (a return that failed) while Goals still lists the task as waiting"]
+    }
+  },
+  {
+    id: "settings", title: "You decide the stakes",
+    notes: {
+      h: "Users can move a category up or down a tier",
+      p: [
+        "Muse sets a conservative default, and the user can promote or demote each category. A never-list holds actions no approval or autopilot can unlock.",
+      ],
+      tags: ["R7 Never-list"], qs: ["Who decides the stakes?"],
+      evidence: ["Analog: Duet never-list (single source)", "Audit example: an idea that drafted an email containing a government ID number"]
+    }
+  },
+  {
+    id: "spaces", title: "Works with Spaces",
+    notes: {
+      h: "Spaces organize by topic. Your Move organizes by what needs you.",
+      p: [
+        "Users build Spaces around a topic. Your Move is built by Muse and routes each decision by its stakes. Each card links back to the Space it came from, and each Space shows how many decisions are waiting.",
+        "Today a trip dashboard lists six open items but none can be acted on there. Here, the banner opens them as cards."
+      ],
+      tags: ["Positioning vs Spaces"], qs: ["Differentiation"],
+      evidence: ["Spaces launched Nov 6, 2026", "Dashboard items in Muse today are not actionable (screen recording, Dec 3)"]
+    }
+  }
+];
+
+// Routing examples: scores 1 to 3 on each dimension
+const ROUTE_TASKS = [
+  { id: "towels", label: "Paper towel reorder, $18", s: { Money: 1, Reversibility: 1, Others: 1, "Time pressure": 1, Frequency: 3 }, tier: "low" },
+  { id: "refund", label: "Refund follow-up, $200", s: { Money: 1, Reversibility: 1, Others: 1, "Time pressure": 2, Frequency: 2 }, tier: "low" },
+  { id: "dinner", label: "Group dinner for 6", s: { Money: 2, Reversibility: 2, Others: 3, "Time pressure": 2, Frequency: 2 }, tier: "med" },
+  { id: "fare", label: "Fare drop, $214", s: { Money: 2, Reversibility: 2, Others: 1, "Time pressure": 3, Frequency: 2 }, tier: "med" },
+  { id: "flight", label: "Non-refundable flight, $912", s: { Money: 3, Reversibility: 3, Others: 2, "Time pressure": 2, Frequency: 1 }, tier: "high" }
+];
+
+const TIERS = {
+  low: { name: "Notification", desc: "One tap. Reversible tasks go ahead after notice." },
+  med: { name: "Your Move card", desc: "Batched deck with a suggested option." },
+  high: { name: "Thread review", desc: "Full details, Face ID, defaults to no." }
+};
+
+const LOCK_NOTIFS = [
+  { id: "n1", title: "Reorder paper towels, $18", body: "Same 12-pack as last time. Arrives Thu. Goes ahead at 6 PM unless you skip.", go: "Approve", stop: "Skip", tier: "low" },
+  { id: "n2", title: "Follow up on your $200 bag refund", body: "No reply from the store in 9 days. Muse sends a second note at 6 PM unless you skip.", go: "Send now", stop: "Skip", tier: "low" }
+];
+
+const DECK = [
+  {
+    id: "fare", type: "approve", tier: "med", space: "Winter Trip",
+    title: "Fare dropped: Boston to San Francisco",
+    lead: "Jan 9, 7:05 AM nonstop, $214 (was $289).",
+    facts: [["Ceiling", "$230"], ["Fare held until", "Tonight, 9 PM"], ["If you do nothing", "Not booked"]],
+    go: "Book at up to $230", why: "You told Muse to buy under $240 for Jan 9 mornings. This is the lowest fare in 21 days of tracking, and refundable for 24 hours.",
+    paid: false
+  },
+  {
+    id: "job", type: "approve", tier: "med", space: "Job Search",
+    title: "Strong match: Product Manager, Northwind Health",
+    lead: "Matches 6 of your 7 criteria. Remote, posted 2 days ago.",
+    facts: [["Muse will send", "Resume v3 and your short note"], ["Closes", "Fri"], ["If you do nothing", "Not sent"]],
+    go: "Apply", why: "You asked to hear about health tech PM roles that are remote and above your salary floor. The one miss: it asks for 3 years of B2B experience; you have 2.",
+    paid: false
+  },
+  {
+    id: "dinner", type: "choose", tier: "med", space: "Friends",
+    title: "Saturday dinner for 6: pick a spot",
+    lead: "Muse checked everyone's dietary notes. Two people are vegetarian.",
+    options: [
+      { id: "a", name: "Marigold, 7:30 PM", sub: "$45 a person. Strong vegetarian menu. Suggested", suggested: true },
+      { id: "b", name: "Osteria Nove, 8:00 PM", sub: "$60 a person. $20 deposit a person, non-refundable", paid: false },
+      { id: "c", name: "Harbor Table, 7:00 PM", sub: "$50 a person. Sponsored placement", paid: true }
+    ],
+    facts: [["Holds released", "Thu, 5 PM"], ["If you do nothing", "No booking"]],
+    why: "Marigold fits both vegetarians, is under your $50 limit and is 10 minutes from everyone. Harbor Table is a paid placement, so it is labeled and not suggested."
+  },
+  {
+    id: "outfit", type: "choose", tier: "med", space: "Holiday Party",
+    title: "Dress for the Dec 19 party: pick one",
+    lead: "All in your size, all arrive by Dec 16, all free to return.",
+    options: [
+      { id: "a", name: "Navy midi, $128", sub: "Free returns 30 days. Suggested", suggested: true },
+      { id: "b", name: "Black slip dress, $96", sub: "Arrives Dec 17. Free returns" },
+      { id: "c", name: "Emerald wrap, $164", sub: "Over your $150 budget" }
+    ],
+    facts: [["Order by", "Dec 12"], ["If you do nothing", "Not ordered"]],
+    why: "Closest to the two dresses you saved, within budget and arrives with three days to spare."
+  },
+  {
+    id: "rental", type: "approve", tier: "med", space: "Winter Trip",
+    title: "You have two rental cars for the same trip",
+    lead: "Cancel the older booking and keep the newer one.",
+    facts: [["Older booking", "About $1,108"], ["Cancellation", "Free until Dec 20"], ["If you do nothing", "Both stay booked"]],
+    go: "Cancel the older one", why: "Both cover Jan 9 to Jan 14 at SFO. The newer one is $240 cheaper and has the car seat you asked for.",
+    paid: false
+  }
+];
+
+const AUTOPILOT = {
+  title: "Let Muse handle household reorders?",
+  lead: "You approved 6 household reorders and 2 subscription renewals in the last 60 days, all without changes.",
+  conditions: [
+    "Only items you have ordered before, same size and seller",
+    "Up to $50 an order and $120 a month",
+    "Subscriptions renew only at the same price",
+    "1 in 10 orders still comes to you as a spot-check",
+    "Switches off by itself if a price, size or seller changes"
+  ]
+};
+
+const SETTINGS = [
+  { id: "reorders", name: "Household reorders", tier: "low" },
+  { id: "refunds", name: "Refund follow-ups", tier: "low" },
+  { id: "subs", name: "Subscription renewals", tier: "med" },
+  { id: "dining", name: "Restaurant bookings", tier: "med" },
+  { id: "jobs", name: "Job applications", tier: "med" },
+  { id: "travel", name: "Flights and hotels", tier: "high" }
+];
+
+const NEVER = ["Move money between accounts", "Share ID numbers or health details", "Message someone new on my behalf"];
+
+const SPACE = {
+  name: "Winter Trip",
+  items: [
+    ["SFO flight", "Fare dropped", true],
+    ["Rental car", "Duplicate booking", true],
+    ["Hotel, nights 1 to 3", "Booked", false],
+    ["Christmas dinner", "Booked", false],
+    ["Airport parking", "Booked", false],
+    ["Hotel, nights 4 to 5", "Free cancellation ends Dec 18", false]
+  ]
+};
