@@ -102,7 +102,7 @@ const SCREENS = [
     }
   },
   {
-    id: "settings", title: "You decide the stakes",
+    id: "controls", title: "You decide the stakes",
     notes: {
       h: "Users can move a category up or down a tier",
       p: [

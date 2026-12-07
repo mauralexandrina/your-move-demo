@@ -174,7 +174,7 @@
           </div>`).join("")}</div>`;
     },
 
-    settings() {
+    controls() {
       return `${statusBar()}${appbar("Controls", "You decide how much each kind of task needs you")}
         <div class="body">
           ${SETTINGS.map((s) => `<div class="setrow"><div class="spread" style="margin-bottom:6px"><b style="font-size:14px">${esc(s.name)}</b>${s.id === "reorders" && state.autopilot ? `<span class="pill low">Autopilot</span>` : ""}</div>
