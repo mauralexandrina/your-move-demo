@@ -91,8 +91,19 @@ button{font:inherit;cursor:pointer}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
 /* lock screen */
-.lock{background:linear-gradient(160deg,#36406b,#7a5a8a 60%,#c08a7a);color:#fff}
-.lock .clock{text-align:center;margin-top:40px}
+.lock{background:linear-gradient(160deg,#36406b,#7a5a8a 60%,#c08a7a);color:#fff;height:100%;display:flex;flex-direction:column;overflow-y:auto}
+.lock .clock{text-align:center;margin-top:28px}
+.lock .notifs{margin-top:auto;padding-top:16px}
+.lockfoot{text-align:center;opacity:.9;margin:6px 0 22px}
+.notif .sentnow{display:inline-block;margin:6px 0 4px;font-size:12px;font-weight:700;color:#7a1f1a;background:var(--risk-soft);border-radius:999px;padding:2px 8px}
+.notif.group{padding:0;overflow:hidden}
+.notif.group > .small{padding:0 14px}
+.notif.group > .small:last-child{padding-bottom:12px}
+.notif.group:not(.open){box-shadow:0 6px 0 -2px rgba(255,255,255,.55),0 12px 0 -5px rgba(255,255,255,.35)}
+.grouphead{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px 6px;min-height:44px}
+.bitem{padding:10px 14px;border-top:1px solid rgba(0,0,0,.07)}
+.bitem .result{margin-top:8px;font-weight:600}
+.notif .more{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:12px 14px;border-top:1px solid rgba(0,0,0,.07);font-size:13px;font-weight:700;color:var(--accent);min-height:44px}
 .lock .clock .t{font-size:72px;font-weight:200;line-height:1}
 .lock .clock .d{font-size:16px;opacity:.85}
 .notif{background:rgba(255,255,255,.88);color:var(--ink);border-radius:18px;padding:12px 14px;margin:10px 12px;backdrop-filter:blur(10px)}

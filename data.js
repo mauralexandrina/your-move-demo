@@ -31,14 +31,14 @@ const SCREENS = [
   {
     id: "lock", title: "Low stakes: one tap",
     notes: {
-      h: "Low-stakes, reversible tasks go ahead after notice",
+      h: "Low-stakes, reversible tasks go ahead after notice, at a time you can predict",
       p: [
-        "A reorder or a refund follow-up carries everything needed to decide, a deadline and a stated default. If Dana does nothing, the reversible task goes ahead.",
-        "Try Skip or Approve on either notification."
+        "Interviewees said notifications come at random times. Your Move sends decisions in one daily batch, at 6 PM by default, so Dana knows when to look. Only time-critical items are sent right away, and each one says why it couldn't wait.",
+        "Each item carries what, how much, when and what Muse will do. A reversible task goes ahead unless Dana skips. Tap the batch to open it, then try Skip or Approve."
       ],
       tags: ["R1 Silence follows reversibility", "R2 Everything needed to decide", "R4 Deadline and default"],
       qs: ["Sara Q1", "Sara Q3: call to action"],
-      evidence: ["Analogs: Amazon Subscribe & Save, card fraud alerts"]
+      evidence: ["Analogs: Amazon Subscribe & Save, card fraud alerts", "Interviews: notifications arrive sporadically"]
     }
   },
   {
@@ -141,10 +141,18 @@ const TIERS = {
   high: { name: "Thread review", desc: "Full details, Face ID, defaults to no." }
 };
 
+// Daily batch items. {batch} is replaced with the batch time set in Controls.
 const LOCK_NOTIFS = [
-  { id: "n1", title: "Reorder paper towels, $18", body: "Same 12-pack as last time. Arrives Thu. Goes ahead at 6 PM unless you skip.", go: "Approve", stop: "Skip", tier: "low" },
-  { id: "n2", title: "Follow up on your $200 bag refund", body: "No reply from the store in 9 days. Muse sends a second note at 6 PM unless you skip.", go: "Send now", stop: "Skip", tier: "low" }
+  { id: "n1", title: "Reorder paper towels, $18", body: "Same 12-pack as last time. Arrives Thu. Goes ahead at {batch} unless you skip.", go: "Approve", stop: "Skip", tier: "low", logText: "Reordered paper towels, $18" },
+  { id: "n2", title: "Follow up on your $200 bag refund", body: "No reply from the store in 9 days. Muse sends a second note at {batch} unless you skip.", go: "Send now", stop: "Skip", tier: "low", logText: "Sent a second note about the $200 bag refund" }
 ];
+
+// Time-critical item: breaks the daily batch and says why.
+const LOCK_URGENT = {
+  title: "Fare dropped: Boston to San Francisco, $214",
+  body: "Open in Your Move.",
+  why: "Sent now: fare hold ends at 9 PM"
+};
 
 const DECK = [
   {

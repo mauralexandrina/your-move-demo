@@ -14,6 +14,8 @@
       { id: "seed2", tier: "med", icon: "✓", text: "Booked Christmas dinner for 4, Dec 25 7 PM", why: "Your Move card. You picked the suggested option.", time: "Sun 9:12 PM", undoable: true }
     ],
     autopilot: false,
+    batchOpen: false,      // lock screen: daily batch group expanded
+    batchTime: "18:00",    // set in Controls
     flightOk: false,
     tiers: Object.fromEntries(SETTINGS.map((s) => [s.id, s.tier])),
     never: Object.fromEntries(NEVER.map((n) => [n, true])),
@@ -28,10 +30,20 @@
     state.log.unshift({ id, time: "Just now", undoable: true, ...entry });
     return id;
   };
+  // Undo a log entry and reverse whatever it did elsewhere in the demo.
   const undoLog = (id) => {
     const e = state.log.find((x) => x.id === id);
-    if (e) e.undone = true;
+    if (!e || e.undone) return;
+    e.undone = true;
+    const r = e.ref || {};
+    if (r.kind === "notif") delete state.notifs[r.id];
+    if (r.kind === "autopilot") state.autopilot = false;
   };
+  const fmtTime = (hhmm) => {
+    const [h, m] = hhmm.split(":").map(Number);
+    return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  };
+  const shortTime = (hhmm) => fmtTime(hhmm).replace(":00", "");
 
   function showToast(msg, logId) {
     state.toast = { msg, logId };
@@ -82,19 +94,36 @@
     },
 
     lock() {
-      const n = LOCK_NOTIFS.map((x) => {
+      const bt = shortTime(state.batchTime);
+      const items = LOCK_NOTIFS.map((x) => {
         const st = state.notifs[x.id];
-        return `<div class="notif">
-          <div class="spread"><span class="app">Your Move · low stakes</span><span class="small muted">now</span></div>
+        return `<div class="bitem">
           <b>${esc(x.title)}</b>
-          <div class="small">${esc(x.body)}</div>
-          ${st ? `<div class="small" style="margin-top:8px;font-weight:600">${st === "approved" ? "✓ Done. Undo in the activity log." : "Skipped. Nothing will happen."}</div>`
+          <div class="small">${esc(x.body.replace("{batch}", bt))}</div>
+          ${st ? `<div class="small result">${st === "approved" ? "✓ Done. Undo in the activity log." : "Skipped. Nothing will happen."}</div>`
                : `<div class="acts"><button data-notif="${x.id}" data-act="skip">${x.stop}</button><button class="go" data-notif="${x.id}" data-act="go">${x.go}</button></div>`}
         </div>`;
       }).join("");
-      return `<div class="lock" style="height:100%;display:flex;flex-direction:column">${statusBar(true)}
+      const urgent = `<div class="notif urgent">
+          <div class="spread"><span class="app">Your Move</span><span class="small muted">now</span></div>
+          <div class="sentnow">${esc(LOCK_URGENT.why)}</div>
+          <b>${esc(LOCK_URGENT.title)}</b>
+          <div class="small">${esc(LOCK_URGENT.body)}</div>
+          <div class="acts"><button class="go" data-go="deck">Open</button></div>
+        </div>`;
+      const group = `<div class="notif group ${state.batchOpen ? "open" : ""}">
+          <button class="grouphead" data-batch aria-expanded="${state.batchOpen}">
+            <span class="app">Your Move · Daily batch, ${fmtTime(state.batchTime)}</span>
+            <span class="small muted">${state.batchOpen ? "Show less" : "2 decisions"}</span>
+          </button>
+          ${state.batchOpen
+            ? items + `<button class="more" data-go="deck">+ 4 decisions in Your Move</button>`
+            : `<div class="small">${LOCK_NOTIFS.map((x) => esc(x.title)).join(" · ")}</div><div class="small muted" style="margin-top:4px">Tap to open</div>`}
+        </div>`;
+      return `<div class="lock">${statusBar(true)}
         <div class="clock"><div class="t">9:41</div><div class="d">Tuesday, December 8</div></div>
-        <div style="margin-top:auto;margin-bottom:30px">${n}</div></div>`;
+        <div class="notifs">${urgent}${group}</div>
+        <p class="small lockfoot">Change batch time in Controls.</p></div>`;
     },
 
     deck() {
@@ -266,9 +295,10 @@
     if (d.notif) {
       const n = LOCK_NOTIFS.find((x) => x.id === d.notif);
       state.notifs[n.id] = d.act === "go" ? "approved" : "skipped";
-      if (d.act === "go") addLog({ tier: "low", icon: "↻", text: n.title, why: "Notification. You approved it from the lock screen." });
+      if (d.act === "go") addLog({ tier: "low", icon: "↻", text: n.logText, why: "Notification from the daily batch. You approved it from the lock screen.", ref: { kind: "notif", id: n.id } });
       return render();
     }
+    if ("batch" in d) { state.batchOpen = !state.batchOpen; return render(); }
     if (d.opt) { const [cid, oid] = d.opt.split(":"); state.choices[cid] = oid; return render(); }
     if (d.deck) return deckAction(d.deck);
     if (d.why) return openWhy(d.why);
@@ -280,15 +310,13 @@
       return;
     }
     if (d.autopilot) {
-      if (d.autopilot === "on") { state.autopilot = true; addLog({ tier: "low", icon: "⚙", text: "Turned on autopilot for household reorders", why: "Earned autopilot. Cap $50 an order, 1 in 10 spot-checked." }); }
+      if (d.autopilot === "on") { state.autopilot = true; addLog({ tier: "low", icon: "⚙", text: "Turned on autopilot for household reorders", why: "Earned autopilot. Cap $50 an order, 1 in 10 spot-checked.", ref: { kind: "autopilot" } }); }
       if (d.autopilot === "off") state.autopilot = false;
       if (d.autopilot === "later") showToast("Muse will not ask again for 30 days.");
       return render();
     }
     if (d.undo) {
       undoLog(d.undo);
-      const e2 = state.log.find((x) => x.id === d.undo);
-      if (e2 && /autopilot/i.test(e2.text)) state.autopilot = false;
       return render();
     }
     if (d.tier) { const [sid, k] = d.tier.split(":"); state.tiers[sid] = k; return render(); }
