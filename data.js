@@ -3,7 +3,7 @@
 
 // Edit SURNAME here: it fills the student-concept label on every view.
 const CONFIG = {
-  SURNAME: "[SURNAME]",
+  SURNAME: "Alexandrina",
   label: (surname) => `Student concept by Maura ${surname}, HBS Product Management. Not affiliated with Meta.`
 };
 
