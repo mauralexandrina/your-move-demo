@@ -7,7 +7,8 @@ import { chromium, webkit, devices } from "playwright";
 import { serve } from "./serve.mjs";
 
 const PORT = 8791;
-const URL = `http://127.0.0.1:${PORT}/`;
+// Set BASE_URL to test a deployed copy, e.g. BASE_URL=https://mauralexandrina.github.io/your-move-demo/ npm test
+const URL = process.env.BASE_URL || `http://127.0.0.1:${PORT}/`;
 const IDS = ["problem", "routing", "lock", "deck", "detail", "thread", "autopilot", "log", "controls", "spaces", "test"];
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  (" + detail + ")" : ""}`); };
@@ -193,7 +194,7 @@ async function noHScroll(browserType, label) {
   await browser.close();
 }
 
-const server = await serve(PORT);
+const server = process.env.BASE_URL ? { close() {} } : await serve(PORT);
 try {
   await run("Chromium 1440x900", chromium, { viewport: { width: 1440, height: 900 } });
   await run("Chromium 390x844 touch", chromium, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, { touch: true });
