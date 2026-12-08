@@ -347,7 +347,7 @@
       } else text = `${c.go}: ${c.title}`;
       logId = addLog({ tier: "med", icon: "✓", text, why: `Your Move card from ${c.space}. You approved it.`, ref: { kind: "deck", id: c.id } });
     } else {
-      addLog({ tier: "med", icon: "–", text: `Skipped: ${c.title}`, why: "Stays in Your Move until its deadline, then follows its stated default.", undoable: false });
+      addLog({ tier: "med", icon: "↷", text: `Skipped: ${c.title}`, why: "Stays in Your Move until its deadline, then follows its stated default.", undoable: false });
     }
     const finish = () => {
       state.deckOrder = state.deckOrder.filter((id) => id !== c.id);

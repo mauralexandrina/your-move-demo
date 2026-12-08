@@ -142,7 +142,7 @@ const SCREENS = [
       h: "Format and call to action are tested separately",
       p: [
         "Our small-sample plan was a within-person comparison: each person sees both formats, with the order swapped.",
-        "For Meta, we propose a 2x2 A/B test, swipe stack or inbox list crossed with approve a default or choose among options, so the effect of the format is separated from the effect of the call to action. This is a planned test. We have not run it, so there are no results here."
+        "At full scale, we propose a 2x2 A/B test, swipe stack or inbox list crossed with approve a default or choose among options, so the effect of the format is separated from the effect of the call to action. This is a planned test. We have not run it, so there are no results here."
       ],
       tags: [], qs: ["Sara Q3"],
       evidence: ["Planned, not yet run", "A trap card checks whether people read before they approve"]
