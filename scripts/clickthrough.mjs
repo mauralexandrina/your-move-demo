@@ -198,12 +198,29 @@ async function noHScroll(browserType, label) {
   await browser.close();
 }
 
+async function metaView(browserType, label) {
+  const browser = await browserType.launch();
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  const base = URL.split("#")[0].split("?")[0];
+  await page.goto(base + "?view=meta"); await page.waitForTimeout(150);
+  const deck = await page.evaluate(() => location.hash === "#deck");
+  const qTags = await page.locator(".tag.q").count();
+  await page.goto(base + "?view=meta#test"); await page.waitForTimeout(150);
+  const test = await page.evaluate(() => location.hash === "#test");
+  const qTest = await page.locator(".tag.q").count();
+  await page.goto(base + "#deck"); await page.waitForTimeout(150);
+  const qNormal = await page.locator(".tag.q").count();
+  check(`${label}: ?view=meta opens the deck, keeps a hash, hides course tags`, deck && test && qTags === 0 && qTest === 0 && qNormal > 0, `deck ${deck}, hash ${test}, tags ${qTags}/${qTest}/${qNormal}`);
+  await browser.close();
+}
+
 const server = process.env.BASE_URL ? { close() {} } : await serve(PORT);
 try {
   await run("Chromium 1440x900", chromium, { viewport: { width: 1440, height: 900 } });
   await run("Chromium 390x844 touch", chromium, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, { touch: true });
   await run("WebKit iPhone 13 (Safari engine)", webkit, { ...devices["iPhone 13"] });
   await noHScroll(chromium, "Chromium");
+  await metaView(chromium, "Chromium");
 } finally { server.close(); }
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);

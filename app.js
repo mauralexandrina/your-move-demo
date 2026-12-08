@@ -1,5 +1,7 @@
 // Your Move demo: a single-page, dependency-free prototype.
 (() => {
+  // ?view=meta hides the course-question tags for readers outside the class and opens on the deck.
+  const META_VIEW = new URLSearchParams(location.search).get("view") === "meta";
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -528,7 +530,7 @@
     const n = SCREENS[state.i].notes;
     notesEl.innerHTML = `<div class="small muted">Screen ${state.i + 1} of ${SCREENS.length}</div>
       <h2>${esc(n.h)}</h2>${n.p.map((x) => `<p>${esc(x)}</p>`).join("")}
-      ${n.tags.length || n.qs.length ? `<div class="tags">${n.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}${n.qs.map((t) => `<span class="tag q">${esc(t)}</span>`).join("")}</div>` : ""}
+      ${n.tags.length || n.qs.length ? `<div class="tags">${n.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}${(META_VIEW ? [] : n.qs).map((t) => `<span class="tag q">${esc(t)}</span>`).join("")}</div>` : ""}
       <h3>Evidence</h3><ul>${n.evidence.map((x) => `<li class="small">${esc(x)}</li>`).join("")}</ul>`;
   }
   function renderSteps() {
@@ -572,7 +574,9 @@
   };
   window.addEventListener("resize", fitPhone);
 
-  const start = SCREENS.findIndex((s) => s.id === location.hash.slice(1));
+  const start = SCREENS.findIndex((s) => s.id === location.hash.slice(1)) >= 0
+    ? SCREENS.findIndex((s) => s.id === location.hash.slice(1))
+    : (META_VIEW ? SCREENS.findIndex((s) => s.id === "deck") : -1);
   go(start >= 0 ? start : 0);
   fitPhone();
 })();
