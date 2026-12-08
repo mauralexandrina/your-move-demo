@@ -34,7 +34,7 @@ const SCREENS = [
         "Low and reversible: a one-tap notification. Medium: a decision card in Your Move. High or irreversible: a full review in the thread. The override matters more than the sum: anything that can't be undone always gets a full review. Tap a task to see where it lands.",
         "The biggest risk is Muse misreading the stakes, for example treating a non-refundable fare as refundable. So unknowns round up a tier, and Muse checks the refund policy again at the moment you approve. If it changed, the approval is void and the card comes back (R3)."
       ],
-      tags: ["Stakes set the surface"], qs: ["Sara Q1"],
+      tags: ["Stakes set the surface"], qs: ["Course Q1"],
       evidence: ["Same 1 to 3 scale used in the task audit and interviews", "Cut-offs are a hypothesis we would test, not a rule"]
     }
   },
@@ -48,7 +48,7 @@ const SCREENS = [
         "If Dana skips the batch, nothing silent happens to anything that matters. Reversible items follow their stated default. Everything else waits, comes back in the next batch with its deadline shown, and after two skipped batches Muse sends one reminder."
       ],
       tags: ["R1 Silence follows reversibility", "R2 Everything needed to decide", "R4 Deadline and default"],
-      qs: ["Sara Q1", "Sara Q3: call to action"],
+      qs: ["Course Q1", "Course Q3: call to action"],
       evidence: ["Analogs: Amazon Subscribe & Save, card fraud alerts", "Interviews: notifications arrive sporadically"]
     }
   },
@@ -63,7 +63,7 @@ const SCREENS = [
         "Why Meta builds this: Muse already does the legwork on tasks that end in a purchase or a booking. Every task that stalls on \"waiting on you\" is a transaction that never happens. Your Move turns more of that work into completed tasks, and completed tasks are where Muse can earn transaction fees."
       ],
       tags: ["R6 Batch with a recommendation", "R4 Deadline and default"],
-      qs: ["Sara Q3"],
+      qs: ["Course Q3"],
       evidence: ["Format and call to action are tested separately (see screen 11)"]
     }
   },
@@ -89,7 +89,7 @@ const SCREENS = [
         "A $912 non-refundable flight goes to a full review in the thread. No timer, no one-tap path, confirm with Face ID. If Dana does nothing, nothing is booked.",
         "The card shows why it landed here: it scores 13 of 15, and it can't be undone, which on its own sends it to a full review."
       ],
-      tags: ["R1 Irreversible defaults to no"], qs: ["Sara Q1"],
+      tags: ["R1 Irreversible defaults to no"], qs: ["Course Q1"],
       evidence: ["Analogs: Apple Ask to Buy (expires to no), card fraud alerts", "ChatGPT Wallet asks for Face ID on every purchase"]
     }
   },
@@ -101,7 +101,7 @@ const SCREENS = [
         "The sequence is See, then Decide, then Delegate. Your Move shows what is waiting, cards make each decision cheap, and autopilot takes over one category at a time, once it is earned.",
         "It starts with household reorders and subscription renewals, not purchases in general, because rivals are tightening purchase approvals. Autopilot comes with written conditions, a cap, a random spot-check and the activity log. Muse today only offers \"Ask for some actions\" or \"Always ask\"."
       ],
-      tags: ["R5 Conditions, spot-check, audit log"], qs: ["Sara Q1"],
+      tags: ["R5 Conditions, spot-check, audit log"], qs: ["Course Q1"],
       evidence: ["Analogs: Expensify auto-approval with a random 5% audit; Ramp policy thresholds"]
     }
   },
@@ -150,7 +150,7 @@ const SCREENS = [
         "Our small-sample plan was a within-person comparison: each person sees both formats, with the order swapped.",
         "At full scale, we propose a 2x2 A/B test, swipe stack or inbox list crossed with approve a default or choose among options, so the effect of the format is separated from the effect of the call to action. This is a planned test. We have not run it, so there are no results here."
       ],
-      tags: [], qs: ["Sara Q3"],
+      tags: [], qs: ["Course Q3"],
       evidence: ["Planned, not yet run", "A trap card checks whether people read before they approve"]
     }
   }
