@@ -17,6 +17,8 @@
     autopilot: false,
     batchOpen: false,      // lock screen: daily batch group expanded
     batchTime: "18:00",    // set in Controls
+    critical: true,        // send time-critical items right away
+    floorNote: null,       // category id whose irreversible floor was hit
     flight: "idle",       // idle | scan | ok
     askedQ: false,
     tiers: Object.fromEntries(SETTINGS.map((s) => [s.id, s.tier])),
@@ -129,23 +131,25 @@
       }).join("");
       const urgent = `<div class="notif urgent">
           <div class="spread"><span class="app">Your Move</span><span class="small muted">now</span></div>
-          <div class="sentnow">${esc(LOCK_URGENT.why)}</div>
+          ${state.critical ? `<div class="sentnow">${esc(LOCK_URGENT.why)}</div>` : ""}
           <b>${esc(LOCK_URGENT.title)}</b>
           <div class="small">${esc(LOCK_URGENT.body)}</div>
           <div class="acts"><button class="go" data-go="deck">Open</button></div>
         </div>`;
+      const held = state.critical ? "" : `<div class="bitem"><div class="small muted">Held for the batch. Time-critical alerts are off in Controls.</div>${urgent.replace('<div class="notif urgent">', "<div>").replace('<div class="spread"><span class="app">Your Move</span><span class="small muted">now</span></div>', "")}</div>`;
+      const count = LOCK_NOTIFS.length + (state.critical ? 0 : 1);
       const group = `<div class="notif group ${state.batchOpen ? "open" : ""}">
           <button class="grouphead" data-batch aria-expanded="${state.batchOpen}">
             <span class="app">Your Move · Daily batch, ${fmtTime(state.batchTime)}</span>
-            <span class="small muted">${state.batchOpen ? "Show less" : "2 decisions"}</span>
+            <span class="small muted">${state.batchOpen ? "Show less" : `${count} decisions`}</span>
           </button>
           ${state.batchOpen
-            ? items + `<button class="more" data-go="deck">+ 4 decisions in Your Move</button>`
+            ? held + items + `<button class="more" data-go="deck">+ 4 decisions in Your Move</button>`
             : `<div class="small">${LOCK_NOTIFS.map((x) => esc(x.title)).join(" · ")}</div><div class="small muted" style="margin-top:4px">Tap to open</div>`}
         </div>`;
       return `<div class="lock">${statusBar(true)}
         <div class="clock"><div class="t">9:41</div><div class="d">Tuesday, December 8</div></div>
-        <div class="notifs">${urgent}${group}</div>
+        <div class="notifs">${state.critical ? urgent : ""}${group}</div>
         <p class="small lockfoot">Change batch time in Controls.</p></div>`;
     },
 
@@ -246,9 +250,14 @@
     controls() {
       return `${statusBar()}${appbar("Controls", "You decide how much each kind of task needs you")}
         <div class="body">
+          <h3 class="sect">Task categories</h3>
           ${SETTINGS.map((s) => `<div class="setrow"><div class="spread" style="margin-bottom:6px"><b style="font-size:14px">${esc(s.name)}</b>${s.id === "reorders" && state.autopilot ? `<span class="pill low">Autopilot</span>` : ""}</div>
-            <div class="seg">${["low", "med", "high"].map((k) => `<button class="${state.tiers[s.id] === k ? "on" : ""}" data-tier="${s.id}:${k}">${TIERS[k].name}</button>`).join("")}</div></div>`).join("")}
-          <h3 style="font-size:15px;margin:18px 0 4px">Never-list</h3>
+            <div class="seg" role="group" aria-label="${esc(s.name)}">${["low", "med", "high"].map((k) => `<button class="${state.tiers[s.id] === k ? "on" : ""}" aria-pressed="${state.tiers[s.id] === k}" data-tier="${s.id}:${k}">${TIERS[k].name}</button>`).join("")}</div>
+            ${state.floorNote === s.id ? `<p class="floornote" role="status">${esc(s.floorNote)}</p>` : ""}</div>`).join("")}
+          <h3 class="sect">Delivery</h3>
+          <div class="setrow spread"><label for="batchtime" style="font-size:14px;font-weight:700">Daily batch time</label><input type="time" id="batchtime" value="${state.batchTime}"></div>
+          <div class="setrow spread"><span id="critlabel" style="font-size:14px;font-weight:700">Send time-critical items right away</span><button class="toggle ${state.critical ? "on" : ""}" role="switch" aria-checked="${state.critical}" aria-labelledby="critlabel" data-critical></button></div>
+          <h3 class="sect">Never-list</h3>
           <p class="small muted" style="margin:0">No approval or autopilot can unlock these.</p>
           ${NEVER.map((n) => `<div class="never"><span>${esc(n)}</span><span class="small" style="font-weight:700;color:var(--risk)">Never</span></div>`).join("")}
         </div>`;
@@ -371,9 +380,21 @@
       undoLog(d.undo);
       return render();
     }
-    if (d.tier) { const [sid, k] = d.tier.split(":"); state.tiers[sid] = k; return render(); }
+    if (d.tier) {
+      const [sid, k] = d.tier.split(":");
+      const set = SETTINGS.find((x) => x.id === sid);
+      const order = ["low", "med", "high"];
+      if (set.floor && order.indexOf(k) < order.indexOf(set.floor)) { state.floorNote = sid; return render(); }
+      state.tiers[sid] = k; state.floorNote = null;
+      return render();
+    }
+    if ("critical" in d) { state.critical = !state.critical; return render(); }
     if (d.go) { go(SCREENS.findIndex((s) => s.id === d.go)); }
     if (d.toastUndo) { undoLog(d.toastUndo); state.toast = null; clearTimeout(showToast.t); return render(); }
+  });
+
+  screenEl.addEventListener("change", (e) => {
+    if (e.target.id === "batchtime" && e.target.value) { state.batchTime = e.target.value; }
   });
 
   // swipe on the top deck card

@@ -109,12 +109,13 @@ const SCREENS = [
   {
     id: "controls", title: "You decide the stakes",
     notes: {
-      h: "Users can move a category up or down a tier",
+      h: "Muse sets a careful default. You can move any category up or down.",
       p: [
-        "Muse sets a conservative default, and the user can promote or demote each category. A never-list holds actions no approval or autopilot can unlock.",
+        "Muse sets a careful default for each kind of task, and Dana can move a category up or down. A category that includes irreversible actions can't go below a Your Move card, and the irreversible bookings in it still get a full review.",
+        "Delivery is a setting too: pick the daily batch time and whether time-critical items can break it. A never-list holds actions no approval or autopilot can unlock."
       ],
       tags: ["R7 Never-list"], qs: ["Who decides the stakes?"],
-      evidence: ["Analog: Duet never-list (single source)", "Audit example: an idea that drafted an email containing a government ID number"]
+      evidence: ["Audit: an idea drafted an email that needed a government ID number", "Analog: Duet never-list"]
     }
   },
   {
@@ -235,7 +236,7 @@ const SETTINGS = [
   { id: "subs", name: "Subscription renewals", tier: "med" },
   { id: "dining", name: "Restaurant bookings", tier: "med" },
   { id: "jobs", name: "Job applications", tier: "med" },
-  { id: "travel", name: "Flights and hotels", tier: "high" }
+  { id: "travel", name: "Flights and hotels", tier: "high", floor: "med", floorNote: "Non-refundable bookings always get a full review. Refundable ones can move." }
 ];
 
 const NEVER = ["Move money between accounts", "Share ID numbers or health details", "Message someone new on my behalf"];

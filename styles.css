@@ -175,6 +175,10 @@ button{font:inherit;cursor:pointer}
 .seg button{flex:1;border:0;background:none;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:600;color:var(--muted)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .setrow{padding:12px 0;border-bottom:1px solid #eeece7}
+.sect{font-size:15px;margin:18px 0 2px}
+.sect:first-child{margin-top:4px}
+.floornote{margin:8px 0 0;font-size:12px;font-weight:600;color:var(--risk)}
+input[type=time]{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;background:#fff;color:var(--ink)}
 .never{display:flex;justify-content:space-between;padding:10px 12px;background:var(--risk-soft);border-radius:12px;margin-top:6px;font-size:14px}
 .toggle{width:44px;height:26px;border-radius:13px;background:#ddd;position:relative;border:0;flex:none}
 .toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
