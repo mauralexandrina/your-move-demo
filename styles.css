@@ -78,14 +78,22 @@ button{font:inherit;cursor:pointer}
 /* routing */
 .route{display:flex;flex-direction:column;gap:10px}
 .score{background:#fff;border-radius:16px;padding:12px 14px}
-.bars{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:12px;align-items:center;margin-top:8px}
+.score .total{font-size:13px;font-weight:700;white-space:nowrap}
+.bar + .v{font-weight:700;text-align:right}
+.arrow{text-align:center;font-size:20px}
+.override{margin:0;font-size:13px;font-weight:600;color:var(--risk)}
+.footnote{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes hit{from{transform:scale(.96)}to{transform:none}}
+.bars{display:grid;grid-template-columns:104px 1fr 14px;gap:6px 10px;font-size:12px;align-items:center;margin-top:8px}
 .bar{height:8px;border-radius:4px;background:#eee;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ink)}
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tier{border-radius:14px;padding:10px;font-size:12px;border:1.5px solid transparent}
 .tier b{display:block;font-size:13px;margin-bottom:2px}
 .tier.low{background:var(--ok-soft)} .tier.med{background:var(--warn-soft)} .tier.high{background:var(--risk-soft)}
-.tier.hit{border-color:var(--ink)}
+.tier{position:relative}
+.tier.hit{border:2px solid var(--ink);animation:hit .25s ease}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:12px}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}

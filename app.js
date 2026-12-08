@@ -51,6 +51,15 @@
     showToast.t = setTimeout(() => { state.toast = null; render(); }, 5000);
   }
 
+  // Routing rule (a hypothesis): irreversible always goes to thread review.
+  const total = (sc) => Object.values(sc).reduce((a, b) => a + b, 0);
+  function routeTier(sc) {
+    const t = total(sc);
+    if (sc.Reversibility === 3 || t >= 11 || (sc.Money === 3 && sc.Frequency === 3)) return "high";
+    if (sc.Reversibility === 2 || t >= 8) return "med";
+    return "low";
+  }
+
   const statusBar = (dark) => `<div class="status" style="${dark ? "color:#fff" : ""}"><span>9:41</span><span>●●● ▮</span></div>`;
   const appbar = (h, p) => `<div class="appbar"><h1>${h}</h1>${p ? `<p>${p}</p>` : ""}</div>`;
   const pill = (tier) => `<span class="pill ${tier}">${TIERS[tier].name}</span>`;
@@ -80,16 +89,19 @@
 
     routing() {
       const t = ROUTE_TASKS.find((x) => x.id === state.route);
+      const tier = routeTier(t.s);
       return `${statusBar()}${appbar("How Muse routes", "Score each task, then pick the surface")}
       <div class="body route">
-        <div class="chips">${ROUTE_TASKS.map((x) => `<button class="chip ${x.id === t.id ? "on" : ""}" data-route="${x.id}">${esc(x.label)}</button>`).join("")}</div>
+        <div class="chips">${ROUTE_TASKS.map((x) => `<button class="chip ${x.id === t.id ? "on" : ""}" data-route="${x.id}" aria-pressed="${x.id === t.id}">${esc(x.label)}</button>`).join("")}</div>
         <div class="score">
-          <b>${esc(t.label)}</b>
-          <div class="bars">${Object.entries(t.s).map(([k, v]) => `<span>${k}</span><span class="bar"><i style="width:${(v / 3) * 100}%"></i></span>`).join("")}</div>
-          <p class="small muted" style="margin:10px 0 0">Each part is scored 1 to 3. Irreversible or high-money tasks always go to the thread.</p>
+          <div class="spread"><b>${esc(t.label)}</b><span class="total">Score ${total(t.s)} of 15</span></div>
+          <div class="bars">${Object.entries(t.s).map(([k, v]) => `<span>${k}</span><span class="bar" role="img" aria-label="${k} ${v} of 3"><i style="width:${(v / 3) * 100}%"></i></span><span class="v">${v}</span>`).join("")}</div>
+          <p class="small muted" style="margin:10px 0 0">Each part is scored 1 to 3. Frequency: 1 is routine, 3 is first time.</p>
         </div>
-        <div style="text-align:center;font-size:20px">↓</div>
-        <div class="tiers">${["low", "med", "high"].map((k) => `<div class="tier ${k} ${t.tier === k ? "hit" : ""}"><b>${TIERS[k].name}</b>${TIERS[k].desc}</div>`).join("")}</div>
+        <div class="arrow" aria-hidden="true">↓</div>
+        <div class="tiers">${["low", "med", "high"].map((k) => `<div class="tier ${k} ${tier === k ? "hit" : ""}"><b>${TIERS[k].name}</b>${TIERS[k].desc}${tier === k ? `<span class="sr">Selected tier</span>` : ""}</div>`).join("")}</div>
+        ${t.s.Reversibility === 3 ? `<p class="override">Can't be undone, so it always goes to a full review.</p>` : ""}
+        <p class="small muted footnote">Cut-offs are a hypothesis we would test, not a rule.</p>
       </div>`;
     },
 

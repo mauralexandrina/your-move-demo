@@ -22,10 +22,10 @@ const SCREENS = [
       h: "Each task goes to the lightest surface that is safe for it",
       p: [
         "Muse scores every waiting task on five parts: money, reversibility, impact on others, time pressure and how often it happens. The score picks the surface.",
-        "Low and reversible: a one-tap notification. Medium: a decision card in Your Move. High or irreversible: a full review in the thread. Tap a task to see where it lands."
+        "Low and reversible: a one-tap notification. Medium: a decision card in Your Move. High or irreversible: a full review in the thread. The override matters more than the sum: anything that can't be undone always gets a full review. Tap a task to see where it lands."
       ],
-      tags: ["Stakes set the surface"], qs: ["Sara Q1: how granular?"],
-      evidence: ["Cut-offs are a hypothesis we test, not a rule", "Same 1 to 3 scale used in the audit, interviews and survey"]
+      tags: ["Stakes set the surface"], qs: ["Sara Q1"],
+      evidence: ["Same 1 to 3 scale used in the task audit and interviews", "Cut-offs are a hypothesis we would test, not a rule"]
     }
   },
   {
@@ -126,13 +126,15 @@ const SCREENS = [
   }
 ];
 
-// Routing examples: scores 1 to 3 on each dimension
+// Routing examples: scores 1 to 3 on each part.
+// Frequency: 1 = routine (done often), 3 = first time.
+// The tier is computed from these scores by routeTier() in app.js.
 const ROUTE_TASKS = [
-  { id: "towels", label: "Paper towel reorder, $18", s: { Money: 1, Reversibility: 1, Others: 1, "Time pressure": 1, Frequency: 3 }, tier: "low" },
-  { id: "refund", label: "Refund follow-up, $200", s: { Money: 1, Reversibility: 1, Others: 1, "Time pressure": 2, Frequency: 2 }, tier: "low" },
-  { id: "dinner", label: "Group dinner for 6", s: { Money: 2, Reversibility: 2, Others: 3, "Time pressure": 2, Frequency: 2 }, tier: "med" },
-  { id: "fare", label: "Fare drop, $214", s: { Money: 2, Reversibility: 2, Others: 1, "Time pressure": 3, Frequency: 2 }, tier: "med" },
-  { id: "flight", label: "Non-refundable flight, $912", s: { Money: 3, Reversibility: 3, Others: 2, "Time pressure": 2, Frequency: 1 }, tier: "high" }
+  { id: "towels", label: "Paper towel reorder, $18", s: { Money: 1, Reversibility: 1, Others: 1, "Time pressure": 1, Frequency: 1 } },
+  { id: "refund", label: "Refund follow-up, $200", s: { Money: 1, Reversibility: 1, Others: 1, "Time pressure": 2, Frequency: 2 } },
+  { id: "dinner", label: "Group dinner for 6", s: { Money: 2, Reversibility: 2, Others: 3, "Time pressure": 2, Frequency: 1 } },
+  { id: "fare", label: "Fare drop, $214", s: { Money: 2, Reversibility: 2, Others: 1, "Time pressure": 3, Frequency: 1 } },
+  { id: "flight", label: "Non-refundable flight, $912", s: { Money: 3, Reversibility: 3, Others: 2, "Time pressure": 2, Frequency: 3 } }
 ];
 
 const TIERS = {
