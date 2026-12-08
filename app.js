@@ -53,10 +53,23 @@
   };
   const shortTime = (hhmm) => fmtTime(hhmm).replace(":00", "");
 
-  function showToast(msg, logId) {
+  function showToast(msg, logId, ms = 5000) {
     state.toast = { msg, logId };
     clearTimeout(showToast.t);
-    showToast.t = setTimeout(() => { state.toast = null; render(); }, 5000);
+    showToast.t = setTimeout(() => { state.toast = null; render(); }, ms);
+  }
+  // Sends and cancellations can't be reversed once done, so Muse holds them
+  // for a short window (like undo send). After it, the log entry loses Undo.
+  const UNDO_WINDOW_MS = 10000;
+  function holdFinal(logId, c) {
+    setTimeout(() => {
+      const e = state.log.find((x) => x.id === logId);
+      if (!e || e.undone) return;
+      e.undoable = false;
+      e.why = `Your Move card from ${c.space}. You approved it. ${c.final.done}`;
+      if (state.toast && state.toast.logId === logId) showToast(c.final.done, null, 3000);
+      render();
+    }, UNDO_WINDOW_MS);
   }
 
   // Routing rule (a hypothesis): irreversible always goes to thread review.
@@ -383,13 +396,14 @@
         if (!o) return;
         text = `${c.title.split(":")[0]}: ${o.name}`;
       } else text = `${c.go}: ${c.title}`;
-      logId = addLog({ tier: "med", icon: "✓", text, why: `Your Move card from ${c.space}. You approved it.`, ref: { kind: "deck", id: c.id } });
+      logId = addLog({ tier: "med", icon: "✓", text, why: `Your Move card from ${c.space}. You approved it.${c.final ? " " + c.final.doing : ""}`, ref: { kind: "deck", id: c.id } });
+      if (c.final) holdFinal(logId, c);
     } else {
       addLog({ tier: "med", icon: "↷", text: `Skipped: ${c.title}`, why: "Stays in Your Move until its deadline, then follows its stated default.", undoable: false });
     }
     const finish = () => {
       state.deckOrder = state.deckOrder.filter((id) => id !== c.id);
-      if (kind === "go") showToast("Done. You can undo this.", logId);
+      if (kind === "go") c.final ? showToast(c.final.doing, logId, UNDO_WINDOW_MS) : showToast("Done. You can undo this.", logId);
       render();
     };
     if (top && !reduceMotion()) { top.classList.add(kind === "go" ? "gone-r" : "gone-l"); setTimeout(finish, 230); }
@@ -495,8 +509,13 @@
     const c = deckTop();
     if (!c) return;
     if (dx > 90) {
+      // Choosing always takes a tap: a swipe only confirms what you can see (R2).
       if (c.type === "choose" && !state.choices[c.id]) {
-        const s = c.options.find((o) => o.suggested); state.choices[c.id] = s.id;
+        showToast("Pick one first. Swipe right then confirms it.");
+        render();
+        const t = $("#topcard");
+        if (t && !reduceMotion()) t.classList.add("nudge");
+        return;
       }
       deckAction("go");
     } else if (dx < -90) deckAction("skip");

@@ -90,12 +90,16 @@ async function run(label, browserType, ctxOpts, { touch = false } = {}) {
   check(`${label}: swipe right resolves the top card`, t1 !== t2 && t2.startsWith("Strong match"), `${t1} -> ${t2}`);
   await swipe(page, -160, touch);                                      // job: skip
   check(`${label}: swipe left skips`, (await topTitle(page)).startsWith("Saturday dinner"));
-  await swipe(page, 160, touch);                                       // dinner: nothing picked, takes Suggested
-  check(`${label}: swipe right on a choose card takes the Suggested option`, (await topTitle(page)).startsWith("Dress"));
+  await swipe(page, 160, touch);                                       // dinner: nothing picked yet
+  check(`${label}: swipe right on a choose card needs a pick first`, (await topTitle(page)).startsWith("Saturday dinner") && (await page.textContent(".toast")).startsWith("Pick one first"));
+  await page.click('[data-opt="dinner:a"]');
+  await swipe(page, 160, touch);                                       // dinner: Marigold picked, swipe confirms
+  check(`${label}: swipe right confirms the picked option`, (await topTitle(page)).startsWith("Dress"));
   await page.click('[data-opt="outfit:b"]');
   await page.click('#topcard [data-deck="go"]'); await page.waitForTimeout(400);  // dress via button
   await page.click('#topcard [data-deck="go"]'); await page.waitForTimeout(400);  // rental via button
   check(`${label}: empty deck state`, (await page.textContent(".screen")).includes("Nothing is waiting on you"));
+  check(`${label}: a cancellation shows the undo window`, (await page.textContent(".toast")).startsWith("Cancelling in 10 seconds"));
   await page.click("[data-toast-undo]");
   check(`${label}: toast undo brings the rental card back`, (await topTitle(page)) === "You have two rental cars for the same trip");
   await page.click('#topcard [data-deck="go"]'); await page.waitForTimeout(400);
