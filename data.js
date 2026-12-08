@@ -1,6 +1,12 @@
 // Content for the Your Move demo. All people, places and amounts are fictional,
 // adapted from real Muse tasks and user interviews with details changed.
 
+// Edit SURNAME here: it fills the student-concept label on every view.
+const CONFIG = {
+  SURNAME: "[SURNAME]",
+  label: (surname) => `Student concept by Maura ${surname}, HBS Product Management. Not affiliated with Meta.`
+};
+
 const USER = { name: "Dana" };
 
 const QUOTES = ["Everything is in the main chat.", "Splitting things into side chats takes too much effort.", "Notifications come at random times."];

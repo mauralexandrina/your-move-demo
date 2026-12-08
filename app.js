@@ -496,6 +496,8 @@
     if (e.key === "ArrowLeft") go(state.i - 1);
   });
 
+  $("#concept-label").textContent = CONFIG.label(CONFIG.SURNAME);
+
   const start = SCREENS.findIndex((s) => s.id === location.hash.slice(1));
   go(start >= 0 ? start : 0);
 })();
