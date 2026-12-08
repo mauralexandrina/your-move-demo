@@ -39,7 +39,7 @@ Tooling for checks (needs Node 18+):
 ```
 npm install
 npx playwright install chromium webkit
-npm test             # Playwright click-through of all 11 screens
+npm test             # Playwright click-through of all 11 screens (desktop, touch, iPhone 16 and 16 Pro Max)
 npm run screenshots  # regenerates /screenshots
 ```
 
@@ -50,9 +50,10 @@ It deploys with GitHub Pages from the `main` branch root.
 - `styles.css`: layout, phone UI and accessibility rules
 - `data.js`: all screen content, cards, notes and annotations. Edit wording here. The surname in the student-concept label is `CONFIG.SURNAME` at the top.
 - `app.js`: rendering, routing rule, interactions, swipe, undo and the activity log
+- `scripts/devices.mjs`: iPhone 16, 16 Pro and 16 Pro Max sizes for the tests (Playwright has presets only up to iPhone 15)
 - `scripts/serve.mjs`: a tiny static server with no dependencies
 - `scripts/clickthrough.mjs`: the Playwright click-through (`npm test`)
-- `scripts/screenshots.mjs`: phone (390 x 844 at 2x) and desktop (1440 x 900) PNGs per screen
+- `scripts/screenshots.mjs`: phone (393 x 852 at 2x, iPhone 16 size) and desktop (1440 x 900) PNGs per screen
 - `screenshots/`: generated images, named `01-problem-phone.png`, `01-problem-desktop.png` and so on
 
 ## How it was built (Claude Code)

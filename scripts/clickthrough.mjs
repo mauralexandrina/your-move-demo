@@ -1,9 +1,10 @@
 // Playwright click-through of all 11 screens. Run with: npm test
 // Checks: every hash loads, no console errors, no horizontal scroll at
-// 375/390/768/1280/1440, swipes and buttons on the deck, undo from the
+// 375/393/402/440/768/1280/1440, swipes and buttons on the deck, undo from the
 // toast and the log, autopilot on/off reflected in Controls, the
 // irreversible floor, and that the activity log matches what was done.
-import { chromium, webkit, devices } from "playwright";
+import { chromium, webkit } from "playwright";
+import { IPHONE_16, IPHONE_16_PRO_MAX } from "./devices.mjs";
 import { serve } from "./serve.mjs";
 
 const PORT = 8791;
@@ -183,8 +184,8 @@ async function run(label, browserType, ctxOpts, { touch = false } = {}) {
 async function noHScroll(browserType, label) {
   const browser = await browserType.launch();
   const bad = [];
-  for (const w of [375, 390, 768, 1280, 1440]) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w < 500 ? 844 : 900 } });
+  for (const w of [375, 393, 402, 440, 768, 1280, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w < 500 ? 852 : 900 } });
     const page = await ctx.newPage();
     for (const id of IDS) {
       await page.goto(URL + "#" + id); await page.waitForTimeout(60);
@@ -194,7 +195,7 @@ async function noHScroll(browserType, label) {
     }
     await ctx.close();
   }
-  check(`${label}: no horizontal page scroll at 375, 390, 768, 1280, 1440`, bad.length === 0, bad.join(", "));
+  check(`${label}: no horizontal page scroll at 375, 393, 402, 440, 768, 1280, 1440`, bad.length === 0, bad.join(", "));
   await browser.close();
 }
 
@@ -217,8 +218,9 @@ async function metaView(browserType, label) {
 const server = process.env.BASE_URL ? { close() {} } : await serve(PORT);
 try {
   await run("Chromium 1440x900", chromium, { viewport: { width: 1440, height: 900 } });
-  await run("Chromium 390x844 touch", chromium, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, { touch: true });
-  await run("WebKit iPhone 13 (Safari engine)", webkit, { ...devices["iPhone 13"] });
+  await run("Chromium 393x852 touch", chromium, { viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 }, { touch: true });
+  await run("WebKit iPhone 16 (Safari engine)", webkit, IPHONE_16);
+  await run("WebKit iPhone 16 Pro Max (Safari engine)", webkit, IPHONE_16_PRO_MAX);
   await noHScroll(chromium, "Chromium");
   await metaView(chromium, "Chromium");
 } finally { server.close(); }

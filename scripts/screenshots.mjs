@@ -1,5 +1,5 @@
 // Generates one PNG per screen into /screenshots. Run with: npm run screenshots
-//   NN-<id>-phone.png    390 x 844 at 2x (no phone frame, as on a real phone)
+//   NN-<id>-phone.png    393 x 852 at 2x, iPhone 16 size (no phone frame, as on a real phone)
 //   NN-<id>-desktop.png  1440 x 900, the three-column view
 // A few screens are put into a more telling state first (batch open,
 // ranking expanded) so the appendix shows the v2 additions.
@@ -16,7 +16,7 @@ const PREP = {
   detail: async (p) => { await p.click(".rank summary"); },
 };
 const SIZES = {
-  phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  phone: { viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 };
 

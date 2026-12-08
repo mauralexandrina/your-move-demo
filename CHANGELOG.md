@@ -18,6 +18,11 @@ Maura found v2.3 bland, so the screens got more visual craft. Every visual is dr
 - **Scenes:** a mountain wallpaper on the lock screen, and a cover image for the Winter Trip Space.
 - **Course tags:** they now read "Course Q1" and "Course Q3". No names.
 - **Caching:** CSS and JS links carry a version number, so updates show without a hard refresh.
+- **iPhone 16 sizes:**
+  - Tests run in Safari's engine at iPhone 16 (393 wide) and iPhone 16 Pro Max (440 wide). They replace iPhone 13.
+  - The no-sideways-scroll check adds 393, 402 and 440.
+  - Phone screenshots are 393 x 852.
+  - Playwright has no iPhone 16 preset, so `scripts/devices.mjs` builds the sizes from its iPhone 15 preset.
 
 ## v2.3 (Dec 8, 2026): closer to Muse's look
 
