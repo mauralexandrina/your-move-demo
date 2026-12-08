@@ -6,7 +6,7 @@ A clickable concept prototype for **Your Move**, a proposed feature for the Muse
 
 **Live demo:** https://mauralexandrina.github.io/your-move-demo/
 
-Link to a single screen with its hash, for example `#deck` or `#test`.
+Link to a single screen with its hash, for example `#deck` or `#test`. For readers outside the course, https://mauralexandrina.github.io/your-move-demo/?view=meta opens on the deck and hides the course-question tags.
 
 ## Screens (11)
 | # | Hash | Screen | What it shows |

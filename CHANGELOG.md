@@ -1,5 +1,25 @@
 # Changelog
 
+## v2.2 (Dec 8, 2026): review fixes
+
+From a devil's-advocate review of the proposal and prototype. The wording was agreed in `COPY-DRAFTS.md`.
+
+- **Copy:**
+  - The deck notes give the business case, and the card detail notes name the tradeoff of ad yield against trust.
+  - The Others scale now reads "3 = a group, or someone new".
+  - Screen 2 says unknown scores round up to the safer surface.
+  - Notes now cover what happens to skipped batches and to more than five waiting items, why this is a tab and not part of Goals, and the evidence limits (one account audited, three interviews).
+  - 6 PM is labeled a placeholder to test.
+  - The dinner card now says what people said in the group chat, not their stored dietary notes.
+  - The problem card shows the four places from the audit.
+  - The Winter Trip Space lists "Trip day 1 dinner".
+  - Screen 11 adds a North Star, a business metric and guardrails.
+- **Undo window:** applying for a job or cancelling a booking waits 10 seconds ("Sending in 10 seconds. Undo"). After that, the log says it can't be undone.
+- **Choose cards:** a swipe right only confirms an option you tapped. Without a pick, the card nudges and says "Pick one first."
+- **Phones:** the app fills the screen below the top bar, Back and Next sit above the phone, and card buttons stay in view.
+- **Meta reader link:** `?view=meta` opens on the deck and hides the course-question tags.
+- **Link preview:** Open Graph tags, so a shared link shows the deck screenshot.
+
 ## v2.1 (Dec 7, 2026): Muse design language
 
 At Maura's request, the phone screens now look as if Your Move lives inside the Muse app. This replaces the spec's "generic styling" rule (section 5.1) with a narrower one: no logo, wordmark, app icon or mascot.
