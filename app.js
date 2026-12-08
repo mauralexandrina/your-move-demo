@@ -565,7 +565,14 @@
   });
 
   $("#concept-label").textContent = CONFIG.label(CONFIG.SURNAME);
+  // On phones the app fills the space under the top bar and screen list.
+  const fitPhone = () => {
+    const top = $("#phone").getBoundingClientRect().top + window.scrollY;
+    document.documentElement.style.setProperty("--chrome-h", `${Math.round(top)}px`);
+  };
+  window.addEventListener("resize", fitPhone);
 
   const start = SCREENS.findIndex((s) => s.id === location.hash.slice(1));
   go(start >= 0 ? start : 0);
+  fitPhone();
 })();
