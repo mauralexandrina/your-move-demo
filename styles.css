@@ -136,6 +136,7 @@ button{font:inherit;cursor:pointer}
 
 /* deck */
 .deckwrap{position:relative;height:470px;margin-top:4px}
+.deckcard .card{touch-action:pan-y}
 .deckcard{position:absolute;inset:0;touch-action:pan-y;transition:transform .25s ease,opacity .25s ease;user-select:none}
 .deckcard.behind{transform:scale(.95) translateY(14px);opacity:.6;pointer-events:none}
 .deckcard.gone-r{transform:translateX(130%) rotate(14deg);opacity:0}

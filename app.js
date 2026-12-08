@@ -436,20 +436,24 @@
   screenEl.addEventListener("pointerdown", (e) => {
     const card = e.target.closest("#topcard");
     if (!card || e.target.closest("button")) return;
-    drag = { x: e.clientX, card };
+    drag = { x: e.clientX, last: e.clientX, card };
     card.style.transition = "none";
     card.setPointerCapture(e.pointerId);
   });
   screenEl.addEventListener("pointermove", (e) => {
     if (!drag) return;
+    drag.last = e.clientX;
     const dx = e.clientX - drag.x;
     drag.card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
   });
+  // Use the last move position: touch pointerup can report clientX 0.
+  // A cancelled pointer (the browser took over the gesture) never acts.
   const endDrag = (e) => {
     if (!drag) return;
-    const dx = e.clientX - drag.x;
+    const dx = drag.last - drag.x;
     const card = drag.card; drag = null;
     card.style.transition = ""; card.style.transform = "";
+    if (e.type === "pointercancel") return;
     const c = deckTop();
     if (!c) return;
     if (dx > 90) {
