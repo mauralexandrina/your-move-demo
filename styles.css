@@ -167,8 +167,15 @@ button{font:inherit;cursor:pointer}
 .space{background:linear-gradient(135deg,#e8eefe,#f5ecff);border-radius:20px;padding:16px}
 .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:14px}
 .banner{background:var(--ink);color:#fff;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin:12px 0;cursor:pointer;border:0;width:100%;text-align:left}
-.cover{padding:30px 22px;display:flex;flex-direction:column;gap:14px;height:100%}
-.cover h1{font-size:34px;line-height:1.05;margin:20px 0 0}
+.cover{padding:30px 18px 24px;display:flex;flex-direction:column;gap:12px;height:100%;overflow-y:auto}
+.cover .card{margin:0}
+.cover h1{font-size:34px;line-height:1.05;margin:8px 0 0}
+.quote{margin:6px 0 0;font-size:14px;font-style:italic}
+.collapse{position:relative;margin-top:8px;min-height:64px}
+.collapse .one{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;opacity:0;animation:oneIn .5s ease 2.2s forwards}
+.collapse .scatter .chip{animation:gather 1s ease calc(1.2s + var(--k) * .08s) forwards}
+@keyframes gather{to{opacity:0;transform:scale(.6)}}
+@keyframes oneIn{to{opacity:1}}
 
 @media (max-width:1100px){
   .layout{grid-template-columns:1fr;max-width:520px}

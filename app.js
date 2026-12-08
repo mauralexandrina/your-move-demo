@@ -70,22 +70,28 @@
 
   // ---------- screens ----------
   const views = {
-    cover() {
+    problem() {
+      const chips = ["Main chat", "Goals", "Ideas", "Side chat", "Dashboard"];
       return `<div class="cover">
         ${statusBar()}
         <span class="pill med" style="align-self:flex-start">Concept</span>
         <h1>Your Move</h1>
-        <p class="muted">Muse already does the legwork. What it can't do is decide for you, and today those decisions are scattered.</p>
+        <p class="muted" style="margin:0">Muse already does the legwork. What it can't do is decide for you, and today those decisions are scattered.</p>
         <div class="card">
           <div class="small muted">Where one task was waiting, in a real account</div>
-          <div class="chips" style="margin-top:8px">
-            <span class="chip">Main chat</span><span class="chip">Goals</span><span class="chip">Ideas</span><span class="chip">Side chat</span><span class="chip">Dashboard</span>
+          <div class="collapse" aria-hidden="true">
+            <div class="chips scatter">${chips.map((c, k) => `<span class="chip" style="--k:${k}">${c}</span>`).join("")}</div>
+            <span class="chip one">Your Move</span>
           </div>
+          <p class="sr">Main chat, Goals, Ideas, Side chat, Dashboard</p>
           <p class="small" style="margin:10px 0 0">A clothing return showed up in three places, each asking for something different. The activity log said it had already failed.</p>
         </div>
         <div class="card">
-          <b>Your Move</b>
-          <p class="small muted" style="margin:4px 0 0">One place for everything waiting on you, with each task sent to the lightest surface that is safe for its stakes.</p>
+          <div class="small muted">From interviews with 3 Muse users</div>
+          ${QUOTES.map((q) => `<p class="quote">"${esc(q)}"</p>`).join("")}
+        </div>
+        <div class="card">
+          <b>Your Move:</b> <span class="small muted">one place for everything waiting on you, with each task sent to the lightest surface that is safe for its stakes.</span>
         </div>
       </div>`;
     },

@@ -3,14 +3,16 @@
 
 const USER = { name: "Dana" };
 
+const QUOTES = ["Everything is in the main chat.", "Splitting things into side chats takes too much effort.", "Notifications come at random times."];
+
 const SCREENS = [
   {
-    id: "cover", title: "The problem",
+    id: "problem", title: "The problem",
     notes: {
       h: "Muse finishes the work, then stalls on you",
       p: [
-        "Muse can track fares, watch job boards, find a dress and chase a refund. Each of those ends in a decision only the user can make, and today that decision is spread across the main chat, side chats, Goals, Ideas and dashboards.",
-        "In our task audit, 4 of the 8 tasks that needed the user appeared in two or more places. All 3 interviewees described a main use that ends in a decision Muse cannot finish alone."
+        "In a task audit of a real Muse account, at least 6 tasks that needed the user appeared on two or more surfaces at once, and the same task asked for different things on different surfaces. Feed cards had one button, push notifications were reports rather than requests, and 3 of the 5 visible approval requests had expired without notice.",
+        "In 3 interviews, current users said everything lands in the main chat, splitting work into side chats takes too much effort, and notifications come at unpredictable times. Every interviewee's main use ends in a decision Muse can't make for them."
       ],
       tags: [], qs: [],
       evidence: ["Task audit of a real Muse account (Dec 2026)", "3 interviews with current Muse users"]
