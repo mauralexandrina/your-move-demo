@@ -108,7 +108,7 @@
   // ---------- screens ----------
   const views = {
     problem() {
-      const chips = ["Main chat", "Goals", "Ideas", "Side chat", "Dashboard"];
+      const chips = ["Goals", "Ideas", "Side chat", "Activity log"];
       return `${statusBar()}<div class="body cover">
         <span class="pill med" style="align-self:flex-start">Concept</span>
         <h1>Your Move</h1>
@@ -119,8 +119,8 @@
             <div class="chips scatter">${chips.map((c, k) => `<span class="chip" style="--k:${k}">${c}</span>`).join("")}</div>
             <span class="chip one">↓ Your Move</span>
           </div>
-          <p class="sr">Main chat, Goals, Ideas, Side chat, Dashboard</p>
-          <p class="small" style="margin:10px 0 0">A clothing return showed up in three places, each asking for something different. The activity log said it had already failed.</p>
+          <p class="sr">Goals, Ideas, Side chat, Activity log</p>
+          <p class="small" style="margin:10px 0 0">A clothing return showed up in four places, each asking for something different. The activity log said it had already failed.</p>
         </div>
         <div class="card">
           <div class="small muted">From interviews with 3 Muse users</div>
@@ -141,11 +141,12 @@
         <div class="score">
           <div class="spread"><b>${esc(t.label)}</b><span class="total">Score ${total(t.s)} of 15</span></div>
           <div class="bars">${Object.entries(t.s).map(([k, v]) => `<span>${k}</span><span class="bar" role="img" aria-label="${k} ${v} of 3"><i style="width:${(v / 3) * 100}%"></i></span><span class="v">${v}</span>`).join("")}</div>
-          <p class="small muted" style="margin:10px 0 0">Each part is scored 1 to 3. Frequency: 1 is routine, 3 is first time.</p>
+          <p class="small muted" style="margin:10px 0 0">Each part is scored 1 to 3. Others: 1 is only me, 2 is one person I know, 3 is a group or someone new. Frequency: 1 is routine, 3 is first time.</p>
         </div>
         <div class="arrow" aria-hidden="true">↓</div>
         <div class="tiers">${["low", "med", "high"].map((k) => `<div class="tier ${k} ${tier === k ? "hit" : ""}"><b>${TIERS[k].name}</b>${TIERS[k].desc}${tier === k ? `<span class="sr">Selected tier</span>` : ""}</div>`).join("")}</div>
         ${t.s.Reversibility === 3 ? `<p class="override">Can't be undone, so it always goes to a full review.</p>` : ""}
+        <p class="roundup">If Muse isn't sure about a score, it rounds up to the safer surface.</p>
         <p class="small muted footnote">Cut-offs are a hypothesis we would test, not a rule.</p>
       </div>`;
     },

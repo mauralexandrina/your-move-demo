@@ -18,7 +18,8 @@ const SCREENS = [
       h: "Muse finishes the work, then stalls on you",
       p: [
         "In a task audit of a real Muse account, at least 6 tasks that needed the user appeared on two or more surfaces at once, and the same task asked for different things on different surfaces. Feed cards had one button, push notifications were reports rather than requests, and 3 of the 5 visible approval requests had expired without notice.",
-        "In 3 interviews, current users said everything lands in the main chat, splitting work into side chats takes too much effort, and notifications come at unpredictable times. Every interviewee's main use ends in a decision Muse can't make for them."
+        "In 3 interviews, current users said everything lands in the main chat, splitting work into side chats takes too much effort, and notifications come at unpredictable times. Each of the three interviewees described a main use that ends in a decision Muse can't make for them.",
+        "This started as the Daily Five. The audit and interviews turned it into a routing problem, not a feed. The findings are directional: one account and three interviews told us what to build and what to test, not how big the effect will be."
       ],
       tags: [], qs: [],
       evidence: ["Task audit of a real Muse account (Dec 2026)", "3 interviews with current Muse users"]
@@ -30,7 +31,8 @@ const SCREENS = [
       h: "Each task goes to the lightest surface that is safe for it",
       p: [
         "Muse scores every waiting task on five parts: money, reversibility, impact on others, time pressure and how often it happens. The score picks the surface.",
-        "Low and reversible: a one-tap notification. Medium: a decision card in Your Move. High or irreversible: a full review in the thread. The override matters more than the sum: anything that can't be undone always gets a full review. Tap a task to see where it lands."
+        "Low and reversible: a one-tap notification. Medium: a decision card in Your Move. High or irreversible: a full review in the thread. The override matters more than the sum: anything that can't be undone always gets a full review. Tap a task to see where it lands.",
+        "The biggest risk is Muse misreading the stakes, for example treating a non-refundable fare as refundable. So unknowns round up a tier, and Muse checks the refund policy again at the moment you approve. If it changed, the approval is void and the card comes back (R3)."
       ],
       tags: ["Stakes set the surface"], qs: ["Sara Q1"],
       evidence: ["Same 1 to 3 scale used in the task audit and interviews", "Cut-offs are a hypothesis we would test, not a rule"]
@@ -41,8 +43,9 @@ const SCREENS = [
     notes: {
       h: "Low-stakes, reversible tasks go ahead after notice, at a time you can predict",
       p: [
-        "Interviewees said notifications come at random times. Your Move sends decisions in one daily batch, at 6 PM by default, so Dana knows when to look. Only time-critical items are sent right away, and each one says why it couldn't wait.",
-        "Each item carries what, how much, when and what Muse will do. A reversible task goes ahead unless Dana skips. Tap the batch to open it, then try Skip or Approve."
+        "Interviewees said notifications come at random times. Your Move sends decisions in one daily batch, at 6 PM by default (a placeholder we would test), so Dana knows when to look. Only time-critical items are sent right away, and each one says why it couldn't wait.",
+        "Each item carries what, how much, when and what Muse will do. A reversible task goes ahead unless Dana skips. Tap the batch to open it, then try Skip or Approve.",
+        "If Dana skips the batch, nothing silent happens to anything that matters. Reversible items follow their stated default. Everything else waits, comes back in the next batch with its deadline shown, and after two skipped batches Muse sends one reminder."
       ],
       tags: ["R1 Silence follows reversibility", "R2 Everything needed to decide", "R4 Deadline and default"],
       qs: ["Sara Q1", "Sara Q3: call to action"],
@@ -56,7 +59,8 @@ const SCREENS = [
       p: [
         "Medium-stakes tasks are batched into one deck with a recommended option. Two kinds of card: approve Muse's plan, or choose among options with one marked Suggested.",
         "A short stack fits decisions: a small, bounded set that can be finished in one sitting on a phone. It is not a Stories-style feed. The format follows the shape of a decision, and it ends when nothing is waiting.",
-        "Swipe right to go ahead, left to skip, or use the buttons. Undo puts the card back on top."
+        "Swipe right to go ahead, left to skip, or use the buttons. Choosing among options always takes a tap first. Undo puts the card back on top. For a send or a cancellation, undo means Muse waits a few seconds before acting, like undo send in email. If more than five things are waiting, the deck shows the five with the nearest deadlines.",
+        "Why Meta builds this: Muse already does the legwork on tasks that end in a purchase or a booking. Every task that stalls on \"waiting on you\" is a transaction that never happens. Your Move turns more of that work into completed tasks, and completed tasks are where Muse can earn transaction fees."
       ],
       tags: ["R6 Batch with a recommendation", "R4 Deadline and default"],
       qs: ["Sara Q3"],
@@ -69,7 +73,8 @@ const SCREENS = [
       h: "Why this pick, and what the approval binds to",
       p: [
         "Every recommendation shows its reasoning, how the options were ranked, and labels any paid placement. A paid placement never changes the ranking and is never the suggested option.",
-        "The approval binds to the exact plan. The price shown is a ceiling: if the price, date or recipient changes, the approval is void and the card comes back. Your pick here syncs with the deck."
+        "The approval binds to the exact plan. The price shown is a ceiling: if the price, date or recipient changes, the approval is void and the card comes back. Your pick here syncs with the deck.",
+        "The tradeoff is ad yield against trust. A paid slot could earn more if it were ranked or suggested. We keep it labeled and never suggested, because one sponsored pick that turns out badly costs more trust than the slot earns. Paid placement is sold as visibility on the card, not as a recommendation."
       ],
       tags: ["R2 Everything needed to decide", "R3 Approval binds to the plan", "R5 Reasoning shown"],
       qs: ["Fairness of AI recommendations"],
@@ -130,7 +135,8 @@ const SCREENS = [
       h: "Spaces organize by topic. Your Move organizes by what needs you.",
       p: [
         "Users build Spaces around a topic. Your Move is built by Muse and routes each decision by its stakes. Each card links back to the Space it came from, and each Space shows how many decisions are waiting.",
-        "Today a trip dashboard lists 6 open items, but none can be acted on there. Here, the banner opens them as cards."
+        "Today a trip dashboard lists 6 open items, but none can be acted on there. Here, the banner opens them as cards.",
+        "Why not fix Goals? Goals lists what Dana is tracking, one goal at a time, and today its \"waiting on you\" lines can't be acted on. Your Move is a different job: everything that needs a decision now, across every goal and Space, ready to act on. Goals keeps the status. Your Move takes the decisions. Putting Your Move inside Goals is the lighter alternative we would test."
       ],
       tags: ["Positioning vs Spaces"], qs: ["Differentiation"],
       evidence: ["Spaces launched Nov 6, 2026", "Task audit: a trip dashboard listed 6 open items, none actionable there"]
@@ -154,8 +160,10 @@ const TEST_PLAN = {
   cols: ["Swipe stack", "Inbox list"],
   rows: ["Approve a default", "Choose among options"],
   metrics: [
-    ["Primary metric", "share of cards resolved within 24 hours"],
-    ["Guardrails", "undo within 24 hours, 7-day regret (reversal or complaint), notification opt-out"],
+    ["North Star", "decisions resolved per weekly user, and the share of waiting tasks that reach a decision before their deadline"],
+    ["Business", "completed transactions from Your Move cards"],
+    ["Test metric (2x2)", "share of cards resolved within 24 hours"],
+    ["Guardrails", "undo within 24 hours, 7-day regret (reversal or complaint), notification opt-out, autopilot undo rate, spot-check failures"],
     ["Trap card", "one card per deck has a wrong detail (wrong size or wrong date), to see if people check or just approve"]
   ],
   trap: { title: "Return the green dress", note: "Dana is keeping the green dress and returning the black one." }
@@ -205,13 +213,13 @@ const DECK = [
     title: "Strong match: Product Manager, Northwind Health",
     lead: "Matches 6 of your 7 criteria. Remote, posted 2 days ago.",
     facts: [["Muse will send", "Resume v3 and your short note"], ["Closes", "Fri"], ["If you do nothing", "Not sent"]],
-    go: "Apply", why: "You asked to hear about health tech PM roles that are remote and above your salary floor. The one miss: it asks for 3 years of B2B experience; you have 2.",
+    go: "Apply", final: { doing: "Sending in 10 seconds.", done: "Sent, so it can't be undone." }, why: "You asked to hear about health tech PM roles that are remote and above your salary floor. The one miss: it asks for 3 years of B2B experience; you have 2.",
     paid: false
   },
   {
     id: "dinner", type: "choose", tier: "med", space: "Friends",
     title: "Saturday dinner for 6: pick a spot",
-    lead: "Muse checked everyone's dietary notes. Two people are vegetarian.",
+    lead: "Two people in the group chat said they're vegetarian.",
     options: [
       { id: "a", name: "Marigold, 7:30 PM", sub: "$45 a person. Strong vegetarian menu.", suggested: true },
       { id: "b", name: "Osteria Nove, 8:00 PM", sub: "$60 a person. $20 deposit a person, non-refundable" },
@@ -238,7 +246,7 @@ const DECK = [
     title: "You have two rental cars for the same trip",
     lead: "Cancel the older booking and keep the newer one.",
     facts: [["Older booking", "About $1,108"], ["Cancellation", "Free until Dec 20"], ["If you do nothing", "Both stay booked"]],
-    go: "Cancel the older one", why: "Both cover Jan 9 to Jan 14 at SFO. The newer one is $240 cheaper and has the car seat you asked for.",
+    go: "Cancel the older one", final: { doing: "Cancelling in 10 seconds.", done: "Cancelled, so it can't be undone." }, why: "Both cover Jan 9 to Jan 14 at SFO. The newer one is $240 cheaper and has the car seat you asked for.",
     paid: false
   }
 ];
@@ -276,7 +284,7 @@ const SPACE = {
     ["SFO flight", "Fare dropped", true],
     ["Rental car", "Duplicate booking", true],
     ["Hotel, nights 1 to 3", "Booked", false],
-    ["Christmas dinner", "Booked", false],
+    ["Trip day 1 dinner", "Booked", false],
     ["Airport parking", "Booked", false],
     ["Hotel, nights 4 to 5", "Free cancellation ends Dec 18", false]
   ]
