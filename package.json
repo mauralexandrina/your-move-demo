@@ -1,0 +1,14 @@
+{
+  "name": "your-move-demo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Clickable concept demo for Your Move. Static site, no build step.",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node scripts/clickthrough.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}
