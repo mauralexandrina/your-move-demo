@@ -124,13 +124,36 @@ const SCREENS = [
       h: "Spaces organize by topic. Your Move organizes by what needs you.",
       p: [
         "Users build Spaces around a topic. Your Move is built by Muse and routes each decision by its stakes. Each card links back to the Space it came from, and each Space shows how many decisions are waiting.",
-        "Today a trip dashboard lists six open items but none can be acted on there. Here, the banner opens them as cards."
+        "Today a trip dashboard lists 6 open items, but none can be acted on there. Here, the banner opens them as cards."
       ],
       tags: ["Positioning vs Spaces"], qs: ["Differentiation"],
-      evidence: ["Spaces launched Nov 6, 2026", "Dashboard items in Muse today are not actionable (screen recording, Dec 3)"]
+      evidence: ["Spaces launched Nov 6, 2026", "Task audit: a trip dashboard listed 6 open items, none actionable there"]
+    }
+  },
+  {
+    id: "test", title: "How we'd test it",
+    notes: {
+      h: "Format and call to action are tested separately",
+      p: [
+        "Our small-sample plan was a within-person comparison: each person sees both formats, with the order swapped.",
+        "For Meta, we propose a 2x2 A/B test, swipe stack or inbox list crossed with approve a default or choose among options, so the effect of the format is separated from the effect of the call to action. This is a planned test. We have not run it, so there are no results here."
+      ],
+      tags: [], qs: ["Sara Q3"],
+      evidence: ["Planned, not yet run", "A trap card checks whether people read before they approve"]
     }
   }
 ];
+
+const TEST_PLAN = {
+  cols: ["Swipe stack", "Inbox list"],
+  rows: ["Approve a default", "Choose among options"],
+  metrics: [
+    ["Primary metric", "share of cards resolved within 24 hours"],
+    ["Guardrails", "undo within 24 hours, 7-day regret (reversal or complaint), notification opt-out"],
+    ["Trap card", "one card per deck has a wrong detail (wrong size or wrong date), to see if people check or just approve"]
+  ],
+  trap: { title: "Return the green dress", note: "Dana is keeping the green dress and returning the black one." }
+};
 
 // Routing examples: scores 1 to 3 on each part.
 // Frequency: 1 = routine (done often), 3 = first time.

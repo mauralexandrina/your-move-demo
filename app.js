@@ -21,6 +21,7 @@
     floorNote: null,       // category id whose irreversible floor was hit
     flight: "idle",       // idle | scan | ok
     askedQ: false,
+    trap: null,            // null | "missed" | "caught"
     tiers: Object.fromEntries(SETTINGS.map((s) => [s.id, s.tier])),
     never: Object.fromEntries(NEVER.map((n) => [n, true])),
     toast: null
@@ -272,6 +273,38 @@
           <p class="small muted" style="padding:10px 4px">Spaces stay organized by topic. Your Move pulls out the items that need a decision, and each card links back here.</p>
         </div>`;
     }
+,
+
+    test() {
+      const T = TEST_PLAN;
+      const mini = (col, row) => {
+        const approve = row === 0;
+        const body = approve
+          ? `<i class="ln w8"></i><i class="ln w5"></i><span class="mb"><i></i><i class="dk"></i></span>`
+          : `<span class="mo"></span><span class="mo"></span><span class="mo"></span>`;
+        return col === 0
+          ? `<div class="mini stack"><div class="mc back"></div><div class="mc">${body}</div></div>`
+          : `<div class="mini list">${[0, 1, 2].map((k) => `<div class="mr">${k === 0 ? body : `<i class="ln w8"></i>`}</div>`).join("")}</div>`;
+      };
+      const trap = T.trap;
+      return `${statusBar()}${appbar("Test plan", "Planned, not yet run")}
+        <div class="body">
+          <div class="grid2" role="table" aria-label="2 by 2 test design">
+            <span></span>${T.cols.map((c) => `<b class="gh" role="columnheader">${c}</b>`).join("")}
+            ${T.rows.map((r, ri) => `<b class="gr" role="rowheader">${r}</b>${T.cols.map((_, ci) => `<div class="cell" role="cell">${mini(ci, ri)}</div>`).join("")}`).join("")}
+          </div>
+          <ul class="plan">${T.metrics.map(([k, v]) => `<li><b>${k}:</b> ${esc(v)}</li>`).join("")}</ul>
+          <div class="card trap">
+            <div class="spread"><b>Try the trap</b><span class="pill neutral">Demo</span></div>
+            <p class="small muted" style="margin:6px 0">${esc(trap.note)}</p>
+            <div class="trapcard"><span class="pill med">Your Move card</span><h4>${esc(trap.title)}</h4>
+            ${state.trap
+              ? `<p class="trapres ${state.trap}" role="status">${state.trap === "missed" ? "Missed it. This is what we would measure." : "Caught it."}</p><button class="btn link small" data-trap="reset">Try again</button>`
+              : `<div class="btns"><button class="btn" data-trap="caught">Skip</button><button class="btn" data-trap="caught">Change</button><button class="btn go" data-trap="missed">Approve</button></div>`}
+            </div>
+          </div>
+        </div>`;
+    }
   };
 
   const optLabels = (o) => `${o.suggested ? `<span class="pill sug">Suggested</span>` : ""}${o.paid ? `<span class="pill paid">Paid placement</span>` : ""}`;
@@ -388,6 +421,7 @@
       state.tiers[sid] = k; state.floorNote = null;
       return render();
     }
+    if (d.trap) { state.trap = d.trap === "reset" ? null : d.trap; return render(); }
     if ("critical" in d) { state.critical = !state.critical; return render(); }
     if (d.go) { go(SCREENS.findIndex((s) => s.id === d.go)); }
     if (d.toastUndo) { undoLog(d.toastUndo); state.toast = null; clearTimeout(showToast.t); return render(); }
