@@ -62,7 +62,8 @@ const SCREENS = [
     notes: {
       h: "Why this pick, and what the approval binds to",
       p: [
-        "Every recommendation shows its reasoning and labels any paid placement. The price shown is a ceiling: if the price, date or recipient changes, the approval is void and the card comes back.",
+        "Every recommendation shows its reasoning, how the options were ranked, and labels any paid placement. A paid placement never changes the ranking and is never the suggested option.",
+        "The approval binds to the exact plan. The price shown is a ceiling: if the price, date or recipient changes, the approval is void and the card comes back. Your pick here syncs with the deck."
       ],
       tags: ["R2 Everything needed to decide", "R3 Approval binds to the plan", "R5 Reasoning shown"],
       qs: ["Fairness of AI recommendations"],
@@ -210,6 +211,9 @@ const DECK = [
     paid: false
   }
 ];
+
+// How Muse ranked the dinner options (card detail screen)
+const RANKING = [["Fit to the dietary needs", 40], ["Price vs. limit", 25], ["Distance for the group", 20], ["Your past ratings", 15], ["Sponsored", 0]];
 
 const AUTOPILOT = {
   title: "Let Muse handle household reorders?",

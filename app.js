@@ -168,11 +168,17 @@
       return `${statusBar()}${appbar("Card detail", "Saturday dinner for 6")}
         <div class="body">
           <div class="card">
-            ${pill("med")} <span class="pill low" style="margin-left:4px">From: ${esc(c.space)}</span>
+            <div class="row" style="flex-wrap:wrap">${pill("med")}<span class="pill neutral">From: ${esc(c.space)}</span></div>
             <h4>${esc(c.title)}</h4>
-            ${c.options.map((o) => `<button class="opt ${sel === o.id ? "sel" : ""}" data-detail-opt="${o.id}"><span class="radio"></span><span><b>${esc(o.name)}</b><span>${esc(o.sub)}</span>${o.paid ? `<br><span class="pill paid" style="margin-top:4px">Paid placement</span>` : ""}</span></button>`).join("")}
+            ${c.options.map((o) => optRow(o, sel === o.id, `data-detail-opt="${o.id}"`)).join("")}
             <div class="why"><b>Why this pick.</b> ${esc(c.why)}</div>
+            <p class="small"><span class="pill paid">Paid placement</span> Harbor Table paid to be shown. It is never the suggested option.</p>
             ${facts([["Approval covers", "6 people, Sat 7:30 PM, up to $50 a person"], ["If any of that changes", "Approval is void and the card returns"], ...c.facts])}
+            <details class="rank">
+              <summary>How Muse ranked these</summary>
+              <div class="bars rankbars">${RANKING.map(([k, v]) => `<span>${esc(k)}</span><span class="bar" role="img" aria-label="${v}%"><i style="width:${v}%"></i></span><span class="v">${v}%</span>`).join("")}</div>
+              <p class="small" style="margin:8px 0 0;font-weight:600">Paid placement never changes the ranking.</p>
+            </details>
           </div>
         </div>`;
     },

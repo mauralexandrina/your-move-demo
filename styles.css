@@ -52,6 +52,10 @@ button{font:inherit;cursor:pointer}
 .pill.med{background:var(--warn-soft);color:var(--warn)}
 .pill.high{background:var(--risk-soft);color:var(--risk)}
 .pill.paid{background:#efe9ff;color:#5b3cc4}
+.pill.neutral{background:#efede8;color:var(--ink)}
+.rank{margin-top:8px;border-top:1px solid #f0eee9;padding-top:6px}
+.rank summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent);min-height:44px;display:flex;align-items:center}
+.rankbars{grid-template-columns:150px 1fr 34px}
 .pill.sug{background:var(--ink);color:#fff}
 .olabels{display:flex;gap:4px;margin-top:5px}
 .opt .ot{display:flex;flex-direction:column}
