@@ -16,7 +16,8 @@
     autopilot: false,
     batchOpen: false,      // lock screen: daily batch group expanded
     batchTime: "18:00",    // set in Controls
-    flightOk: false,
+    flight: "idle",       // idle | scan | ok
+    askedQ: false,
     tiers: Object.fromEntries(SETTINGS.map((s) => [s.id, s.tier])),
     never: Object.fromEntries(NEVER.map((n) => [n, true])),
     toast: null
@@ -184,9 +185,11 @@
     },
 
     thread() {
+      const f = ROUTE_TASKS.find((x) => x.id === "flight").s;
+      const breakdown = `Money ${f.Money} · Reversibility ${f.Reversibility} · Others ${f.Others} · Time ${f["Time pressure"]} · Frequency ${f.Frequency} = ${total(f)}`;
       return `${statusBar()}${appbar("Muse", "Thread review · high stakes")}
         <div class="body">
-          <div class="card" style="background:#f2f2ef;box-shadow:none"><span class="small">Muse</span><p style="margin:4px 0 0">This one needs a full look before I book it, because it can't be refunded.</p></div>
+          <div class="bubble muse"><span class="small muted">Muse</span><p>This one needs a full look before I book it, because it can't be refunded.</p></div>
           <div class="card">
             ${pill("high")}
             <h4>Boston to Lisbon, round trip</h4>
@@ -196,10 +199,17 @@
             <div class="kv"><span class="muted">Refunds</span><b style="color:var(--risk)">None. Changes cost $200</b></div>
             <div class="kv"><span class="muted">Card</span><b>Visa ending 4021</b></div>
             <div class="kv"><span class="muted">If you do nothing</span><b>Not booked</b></div>
-            ${state.flightOk
-              ? `<div style="text-align:center"><div class="faceid ok">✓</div><b>Booked.</b><p class="small muted">Confirmation sent. This one is in the log, without undo.</p></div>`
-              : `<div class="btns"><button class="btn">Ask a question</button><button class="btn go" data-faceid>Confirm with Face ID</button></div>`}
+            <div class="whyfull"><b class="small">Why this needs full review</b>
+              <div class="small">${breakdown}</div>
+              <button class="btn link small" data-route-go="flight">See how routing works</button></div>
+            ${state.flight === "ok"
+              ? `<div style="text-align:center"><div class="faceid ok" aria-hidden="true">✓</div><b>Booked.</b><p class="small muted">Confirmation sent. This one is in the log, without undo.</p></div>`
+              : state.flight === "scan"
+              ? `<div style="text-align:center" role="status"><div class="faceid scan" aria-hidden="true">☺</div><p class="small muted">Checking Face ID</p></div>`
+              : `<div class="btns"><button class="btn" data-ask ${state.askedQ ? "disabled" : ""}>Ask a question</button><button class="btn go" data-faceid>Confirm with Face ID</button></div>`}
           </div>
+          ${state.askedQ ? `<div class="bubble me"><p>Is the change fee per person?</p></div>
+          <div class="bubble muse"><span class="small muted">Muse</span><p>The $200 change fee applies per traveler. Want me to look for a refundable fare? It's $1,040.</p></div>` : ""}
         </div>`;
     },
 
@@ -339,10 +349,16 @@
     if ("share" in d) { showToast("Phase two: send the 3 options to the group chat to vote."); return render(); }
     if (d.detailOpt) { state.choices.dinner = d.detailOpt; return render(); }
     if ("faceid" in d) {
-      t.textContent = "Scanning…"; t.disabled = true;
-      setTimeout(() => { state.flightOk = true; addLog({ tier: "high", icon: "✈", text: "Booked Boston to Lisbon, $912", why: "Thread review. Confirmed with Face ID.", undoable: false }); render(); }, 900);
+      state.flight = "scan"; render();
+      setTimeout(() => {
+        state.flight = "ok";
+        addLog({ tier: "high", icon: "✈", text: "Booked Boston to Lisbon, $912", why: "Thread review. Confirmed with Face ID.", undoable: false });
+        if (SCREENS[state.i].id === "thread") render();
+      }, 1000);
       return;
     }
+    if ("ask" in d) { state.askedQ = true; render(); const b = $(".body", screenEl); if (b) b.scrollTop = b.scrollHeight; return; }
+    if (d.routeGo) { state.route = d.routeGo; return go(SCREENS.findIndex((x) => x.id === "routing")); }
     if (d.autopilot) {
       if (d.autopilot === "on") { state.autopilot = true; addLog({ tier: "low", icon: "⚙", text: "Turned on autopilot for household reorders", why: "Earned autopilot. Cap $50 an order, 1 in 10 spot-checked.", ref: { kind: "autopilot" } }); }
       if (d.autopilot === "off") state.autopilot = false;

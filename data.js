@@ -76,9 +76,10 @@ const SCREENS = [
       h: "Irreversible actions never default to yes",
       p: [
         "A $912 non-refundable flight goes to a full review in the thread. No timer, no one-tap path, confirm with Face ID. If Dana does nothing, nothing is booked.",
+        "The card shows why it landed here: it scores 13 of 15, and it can't be undone, which on its own sends it to a full review."
       ],
       tags: ["R1 Irreversible defaults to no"], qs: ["Sara Q1"],
-      evidence: ["Analogs: Apple Ask to Buy (expires to no), card fraud alerts", "Competitors are tightening purchase approval: ChatGPT Wallet asks for Face ID on every purchase"]
+      evidence: ["Analogs: Apple Ask to Buy (expires to no), card fraud alerts", "ChatGPT Wallet asks for Face ID on every purchase"]
     }
   },
   {

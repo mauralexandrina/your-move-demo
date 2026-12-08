@@ -152,7 +152,15 @@ button{font:inherit;cursor:pointer}
 .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0eee9;font-size:14px}
 .kv:last-child{border:0}
 .faceid{width:84px;height:84px;margin:10px auto;border-radius:22px;border:3px solid var(--ink);display:grid;place-items:center;font-size:30px}
-.faceid.ok{border-color:var(--ok);color:var(--ok)}
+.faceid.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.faceid.scan{animation:scan 1s ease-in-out infinite}
+@keyframes scan{50%{transform:scale(.9);border-color:var(--accent);color:var(--accent)}}
+.bubble{border-radius:18px;padding:10px 14px;margin:0 0 12px;max-width:88%;font-size:14px}
+.bubble p{margin:2px 0 0}
+.bubble.muse{background:#efeee9}
+.bubble.me{background:var(--accent);color:#fff;margin-left:auto}
+.whyfull{background:var(--risk-soft);border-radius:12px;padding:10px 12px;margin-top:10px}
+.whyfull .btn.link{padding:8px 0;min-height:36px}
 
 /* log + settings */
 .logitem{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #eeece7}
