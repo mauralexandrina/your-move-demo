@@ -99,11 +99,11 @@ const SCREENS = [
     notes: {
       h: "Every action, why it happened, and an undo",
       p: [
-        "Muse already keeps an activity log. Your Move makes it a control: each entry says which surface it came from and why, and reversible actions can be undone.",
-        "Decisions you made on the earlier screens appear here."
+        "Muse already keeps an activity log, but today it shows failures while other tabs still list the task as waiting. Your Move turns the log into a control: each entry says which surface it came from and why, and reversible actions can be undone.",
+        "Decisions you made on the earlier screens appear here. Spot-checks show up too, so you can see autopilot is still being checked."
       ],
       tags: ["R5 Visible audit log"], qs: ["Trust in AI judgment"],
-      evidence: ["Muse's log today shows failures (a return that failed) while Goals still lists the task as waiting"]
+      evidence: ["Task audit: the log showed a clothing return had failed while other surfaces still listed it as waiting"]
     }
   },
   {

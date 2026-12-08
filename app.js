@@ -11,7 +11,8 @@
     choices: {},           // card id -> option id
     log: [
       { id: "seed1", tier: "low", icon: "↻", text: "Reordered dish soap, $9", why: "Notification. Went ahead at 6 PM after notice.", time: "Mon 6:00 PM", undoable: false },
-      { id: "seed2", tier: "med", icon: "✓", text: "Booked Christmas dinner for 4, Dec 25 7 PM", why: "Your Move card. You picked the suggested option.", time: "Sun 9:12 PM", undoable: true }
+      { id: "seed2", tier: "med", icon: "✓", text: "Booked Christmas dinner for 4, Dec 25 7 PM", why: "Your Move card. You picked the suggested option.", time: "Sun 9:12 PM", undoable: true },
+      { id: "seed3", tier: "low", icon: "?", text: "Spot-check: reorder of trash bags, $14, sent to you for review", why: "Autopilot spot-check (1 in 10).", time: "Sat 10:02 AM", undoable: false }
     ],
     autopilot: false,
     batchOpen: false,      // lock screen: daily batch group expanded
