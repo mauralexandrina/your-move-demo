@@ -221,6 +221,7 @@
             <span class="pill low">Offer</span>
             <h4>${esc(a.title)}</h4>
             <p class="small muted" style="margin:0">${esc(a.lead)}</p>
+            <div class="track" role="img" aria-label="${a.track} of ${a.track} approved as is">${"<i>✓</i>".repeat(a.track)}<span class="small">${a.track} of ${a.track} approved as is</span></div>
             <h3 class="small" style="margin:14px 0 6px">The rules Muse would follow</h3>
             <ul class="small" style="padding-left:18px;margin:0">${a.conditions.map((c) => `<li style="margin-bottom:4px">${esc(c)}</li>`).join("")}</ul>
             ${state.autopilot
@@ -361,7 +362,7 @@
     if (d.routeGo) { state.route = d.routeGo; return go(SCREENS.findIndex((x) => x.id === "routing")); }
     if (d.autopilot) {
       if (d.autopilot === "on") { state.autopilot = true; addLog({ tier: "low", icon: "⚙", text: "Turned on autopilot for household reorders", why: "Earned autopilot. Cap $50 an order, 1 in 10 spot-checked.", ref: { kind: "autopilot" } }); }
-      if (d.autopilot === "off") state.autopilot = false;
+      if (d.autopilot === "off") { state.autopilot = false; addLog({ tier: "low", icon: "⚙", text: "Turned off autopilot for household reorders", why: "You turned it off. Reorders come to you again.", undoable: false }); }
       if (d.autopilot === "later") showToast("Muse will not ask again for 30 days.");
       return render();
     }

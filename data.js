@@ -87,11 +87,11 @@ const SCREENS = [
     notes: {
       h: "Phase two: autonomy earned from a track record",
       p: [
-        "After Dana approves the same kind of task several times with no changes, Muse offers to handle it. It starts with reorders and subscriptions, not purchases in general.",
-        "Autopilot comes with written conditions, a spending cap, a random spot-check and the activity log. It switches off by itself if anything changes."
+        "The sequence is See, then Decide, then Delegate. Your Move shows what is waiting, cards make each decision cheap, and autopilot takes over one category at a time, once it is earned.",
+        "It starts with household reorders and subscription renewals, not purchases in general, because rivals are tightening purchase approvals. Autopilot comes with written conditions, a cap, a random spot-check and the activity log. Muse today only offers \"Ask for some actions\" or \"Always ask\"."
       ],
-      tags: ["R5 Conditions, spot-check, audit log"], qs: ["Sara Q1: sequence"],
-      evidence: ["Analogs: Expensify auto-approval with a random 5% audit, Ramp policy thresholds", "Muse today only offers Ask for some actions or Always ask"]
+      tags: ["R5 Conditions, spot-check, audit log"], qs: ["Sara Q1"],
+      evidence: ["Analogs: Expensify auto-approval with a random 5% audit; Ramp policy thresholds"]
     }
   },
   {
@@ -219,6 +219,7 @@ const RANKING = [["Fit to the dietary needs", 40], ["Price vs. limit", 25], ["Di
 const AUTOPILOT = {
   title: "Let Muse handle household reorders?",
   lead: "You approved 6 household reorders and 2 subscription renewals in the last 60 days, all without changes.",
+  track: 8,
   conditions: [
     "Only items you have ordered before, same size and seller",
     "Up to $50 an order and $120 a month",
