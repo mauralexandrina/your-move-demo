@@ -201,7 +201,7 @@ const LOCK_URGENT = {
 
 const DECK = [
   {
-    id: "fare", type: "approve", tier: "med", space: "Winter Trip",
+    id: "fare", emo: "✈️", tint: "blue", type: "approve", tier: "med", space: "Winter Trip",
     title: "Fare dropped: Boston to San Francisco",
     lead: "Jan 9, 7:05 AM nonstop, $214 (was $289).",
     facts: [["Ceiling", "$230"], ["Fare held until", "Tonight, 9 PM"], ["If you do nothing", "Not booked"]],
@@ -209,7 +209,7 @@ const DECK = [
     paid: false
   },
   {
-    id: "job", type: "approve", tier: "med", space: "Job Search",
+    id: "job", emo: "💼", tint: "green", type: "approve", tier: "med", space: "Job Search",
     title: "Strong match: Product Manager, Northwind Health",
     lead: "Matches 6 of your 7 criteria. Remote, posted 2 days ago.",
     facts: [["Muse will send", "Resume v3 and your short note"], ["Closes", "Fri"], ["If you do nothing", "Not sent"]],
@@ -217,7 +217,7 @@ const DECK = [
     paid: false
   },
   {
-    id: "dinner", type: "choose", tier: "med", space: "Friends",
+    id: "dinner", emo: "🍽️", tint: "amber", type: "choose", tier: "med", space: "Friends",
     title: "Saturday dinner for 6: pick a spot",
     lead: "Two people in the group chat said they're vegetarian.",
     options: [
@@ -230,7 +230,7 @@ const DECK = [
     why: "Marigold fits both vegetarians, is under your $50 limit and is 10 minutes from everyone. Harbor Table is a paid placement, so it is labeled and never suggested."
   },
   {
-    id: "outfit", type: "choose", tier: "med", space: "Holiday Party",
+    id: "outfit", emo: "👗", tint: "violet", type: "choose", tier: "med", space: "Holiday Party",
     title: "Dress for the Dec 19 party: pick one",
     lead: "All in your size, all arrive by Dec 16, all free to return.",
     options: [
@@ -242,7 +242,7 @@ const DECK = [
     why: "Closest to the two dresses you saved, within budget and arrives with three days to spare."
   },
   {
-    id: "rental", type: "approve", tier: "med", space: "Winter Trip",
+    id: "rental", emo: "🚗", tint: "blue", type: "approve", tier: "med", space: "Winter Trip",
     title: "You have two rental cars for the same trip",
     lead: "Cancel the older booking and keep the newer one.",
     facts: [["Older booking", "About $1,108"], ["Cancellation", "Free until Dec 20"], ["If you do nothing", "Both stay booked"]],

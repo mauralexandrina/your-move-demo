@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.3 (Dec 8, 2026): closer to Muse's look
+
+Maura felt v2.2 wasn't sleek enough and didn't match Muse closely, so the phone UI was restyled against the reference screenshots. There is still no logo, wordmark, app icon or mascot, and no copy changed.
+
+- **Type and spacing:** smaller, denser type like Muse. Page titles are 22px semibold, rows are 15px semibold with 13 to 14px gray detail, and dividers are hairlines.
+- **Header:** a plain pearl avatar with the "Muse" pill. On the deck, the sliders button opens Controls.
+- **Deck cards:** each card is laid out like a Muse feed post: an emoji, a status line, the title, then a tinted panel with a soft gradient edge holding the facts or options. A blue primary button and a footer link to the details complete the card. Progress is a row of short bars.
+- **Status labels:** tiers show as a colored dot with text, like Goals' "Tracking". Suggested and Paid placement are small tags.
+- **Lists:**
+  - Routing tiers, Spaces, card options and interview quotes are now flat Muse-style rows.
+  - The problem screen reads like Muse's intro sheets, with a "See how it works" button.
+- **Lock screen:** a softer wallpaper and lighter glass action buttons.
+- **Phones:** the page chrome around the app turns dark and slim, so the app fills the screen. The concept label stays visible.
+
 ## v2.2 (Dec 8, 2026): review fixes
 
 From a devil's-advocate review of the proposal and prototype. The wording was agreed in `COPY-DRAFTS.md`.

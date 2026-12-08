@@ -97,14 +97,19 @@
     close: svg('<path d="M7 7l10 10M17 7L7 17"/>'),
     plus: svg('<path d="M12 6v12M6 12h12"/>', 22),
     mic: svg('<rect x="9.5" y="4" width="5" height="10" rx="2.5"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3"/>', 22),
-    chev: svg('<path d="M10 7l5 5-5 5"/>', 18)
+    chev: svg('<path d="M10 7l5 5-5 5"/>', 18),
+    sliders: svg('<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>', 22),
+    info: svg('<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>', 18),
+    heart: svg('<path d="M12 19s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 7a3.8 3.8 0 0 1 7 2.5C19 14.6 12 19 12 19z"/>', 20),
+    spark: svg('<path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/><path d="M18.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>', 20)
   };
   const statusBar = (dark) => `<div class="status ${dark ? "onphoto" : ""}"><span>9:41</span><span class="island" aria-hidden="true"></span><span class="sicons" aria-hidden="true"><svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg viewBox="0 0 26 12" width="25" height="12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".45"/></svg></span></div>`;
   // Header: round glass buttons and a centered assistant avatar with its name pill.
-  const museHead = (right) => `<div class="mhead">
+  const museHead = (right, to, label) => `<div class="mhead">
       <span class="rbtn" aria-hidden="true">${ICON.menu}</span>
       <div class="avatar" aria-hidden="true"><span class="orb"></span><span class="aname">Muse</span></div>
-      ${right ? `<span class="rbtn" aria-hidden="true">${ICON[right]}</span>` : `<span class="rbtn blank"></span>`}
+      ${right && to ? `<button class="rbtn" data-go="${to}" aria-label="${label}">${ICON[right]}</button>`
+        : right ? `<span class="rbtn" aria-hidden="true">${ICON[right]}</span>` : `<span class="rbtn blank"></span>`}
     </div>`;
   const appbar = (h, p) => `<div class="appbar"><h1>${h}</h1>${p ? `<p>${p}</p>` : ""}</div>`;
   // Floating tab bar. Your Move is the proposed new tab; only demo screens are tappable.
@@ -124,11 +129,11 @@
   const views = {
     problem() {
       const chips = ["Goals", "Ideas", "Side chat", "Activity log"];
-      return `${statusBar()}<div class="body cover">
-        <span class="pill med" style="align-self:flex-start">Concept</span>
+      return `${statusBar()}${museHead()}<div class="body cover">
+        <span class="kicker">Concept</span>
         <h1>Your Move</h1>
         <p class="muted" style="margin:0">Muse already does the legwork. What it can't do is decide for you, and today those decisions are scattered.</p>
-        <div class="card">
+        <div class="card widget t-blue">
           <div class="small muted">Where one task was waiting, in a real account</div>
           <div class="collapse" aria-hidden="true">
             <div class="chips scatter">${chips.map((c, k) => `<span class="chip" style="--k:${k}">${c}</span>`).join("")}</div>
@@ -137,13 +142,10 @@
           <p class="sr">Goals, Ideas, Side chat, Activity log</p>
           <p class="small" style="margin:10px 0 0">A clothing return showed up in four places, each asking for something different. The activity log said it had already failed.</p>
         </div>
-        <div class="card">
-          <div class="small muted">From interviews with 3 Muse users</div>
-          ${QUOTES.map((q) => `<p class="quote">"${esc(q)}"</p>`).join("")}
-        </div>
-        <div class="card">
-          <b>Your Move:</b> <span class="muted">one place for everything waiting on you, with each task sent to the lightest surface that is safe for its stakes.</span>
-        </div>
+        <h3 class="sect">From interviews with 3 Muse users</h3>
+        <div class="qlist">${QUOTES.map((q, k) => `<div class="feat"><span class="emo" aria-hidden="true">${["💬", "🧵", "🔔"][k] || "💬"}</span><p class="quote">"${esc(q)}"</p></div>`).join("")}</div>
+        <div class="feat pitch"><span class="emo" aria-hidden="true">✨</span><p><b>Your Move:</b> <span class="muted">one place for everything waiting on you, with each task sent to the lightest surface that is safe for its stakes.</span></p></div>
+        <button class="btn go wide" data-go="routing">See how it works</button>
       </div>`;
     },
 
@@ -153,13 +155,13 @@
       return `${statusBar()}${appbar("How Muse routes", "Score each task, then pick the surface")}
       <div class="body route">
         <div class="chips">${ROUTE_TASKS.map((x) => `<button class="chip ${x.id === t.id ? "on" : ""}" data-route="${x.id}" aria-pressed="${x.id === t.id}">${esc(x.label)}</button>`).join("")}</div>
-        <div class="score">
+        <div class="score group">
           <div class="spread"><b>${esc(t.label)}</b><span class="total">Score ${total(t.s)} of 15</span></div>
           <div class="bars">${Object.entries(t.s).map(([k, v]) => `<span>${k}</span><span class="bar" role="img" aria-label="${k} ${v} of 3"><i style="width:${(v / 3) * 100}%"></i></span><span class="v">${v}</span>`).join("")}</div>
           <p class="small muted" style="margin:10px 0 0">Each part is scored 1 to 3. Others: 1 is only me, 2 is one person I know, 3 is a group or someone new. Frequency: 1 is routine, 3 is first time.</p>
         </div>
-        <div class="arrow" aria-hidden="true">↓</div>
-        <div class="tiers">${["low", "med", "high"].map((k) => `<div class="tier ${k} ${tier === k ? "hit" : ""}"><b>${TIERS[k].name}</b>${TIERS[k].desc}${tier === k ? `<span class="sr">Selected tier</span>` : ""}</div>`).join("")}</div>
+        <h3 class="sect">Sent to</h3>
+        <div class="tiers group">${["low", "med", "high"].map((k) => `<div class="tier ${k} ${tier === k ? "hit" : ""}"><span class="tdot" aria-hidden="true"></span><span class="tt"><b>${TIERS[k].name}</b><span>${TIERS[k].desc}</span></span>${tier === k ? `<span class="tick" aria-hidden="true">✓</span><span class="sr">Selected tier</span>` : ""}</div>`).join("")}</div>
         ${t.s.Reversibility === 3 ? `<p class="override">Can't be undone, so it always goes to a full review.</p>` : ""}
         <p class="roundup">If Muse isn't sure about a score, it rounds up to the safer surface.</p>
         <p class="small muted footnote">Cut-offs are a hypothesis we would test, not a rule.</p>
@@ -214,7 +216,7 @@
       const resolved = DECK.length - left;
       const dots = DECK.map((_, k) => `<i class="${k < resolved ? "past" : k === resolved ? "on" : ""}"></i>`).join("");
       const cards = state.deckOrder.slice(0, 2).map((id, k) => deckCard(DECK.find((c) => c.id === id), k === 1)).reverse().join("");
-      return `${statusBar()}${museHead()}${appbar("Your Move", `${left} waiting on you · at most 5 at a time`)}
+      return `${statusBar()}${museHead("sliders", "controls", "Controls")}${appbar("Your Move", `${left} waiting on you · at most 5 at a time`)}
         <div class="body deckbody"><div class="dots" role="img" aria-label="${resolved} of ${DECK.length} done">${dots}</div><div class="deckwrap" id="deckwrap">${cards}</div></div>${tabbar("yourmove")}`;
     },
 
@@ -225,7 +227,7 @@
         <div class="body">
             <div class="row" style="flex-wrap:wrap">${pill("med")}<span class="pill neutral">From: ${esc(c.space)}</span></div>
             <h4>${esc(c.title)}</h4>
-            ${c.options.map((o) => optRow(o, sel === o.id, `data-detail-opt="${o.id}"`)).join("")}
+            <div class="group optgroup">${c.options.map((o) => optRow(o, sel === o.id, `data-detail-opt="${o.id}"`)).join("")}</div>
             <div class="why"><b>Why this pick.</b> ${esc(c.why)}</div>
             <p class="small"><span class="pill paid">Paid placement</span> Harbor Table paid to be shown. It is never the suggested option.</p>
             <div class="group">${facts([["Approval covers", "6 people, Sat 7:30 PM, up to $50 a person"], ["If any of that changes", "Approval is void and the card returns"], ...c.facts])}</div>
@@ -244,7 +246,7 @@
         <div class="body chat">
           <div class="stamp">9:41 AM</div>
           <div class="bubble muse"><p>This one needs a full look before I book it, because it can't be refunded.</p></div>
-          <div class="card review">
+          <div class="card review widget t-red">
             ${pill("high")}
             <h4>Boston to Lisbon, round trip</h4>
             <div class="kv"><span class="muted">Dates</span><b>Mar 14 to Mar 22</b></div>
@@ -272,7 +274,7 @@
       const a = AUTOPILOT;
       return `${statusBar()}${museHead()}${appbar("Your Move", "Earned autopilot · phase two")}
         <div class="body">
-          <div class="card">
+          <div class="card widget t-green">
             <span class="pill low">Offer</span>
             <h4>${esc(a.title)}</h4>
             <p class="muted" style="margin:0">${esc(a.lead)}</p>
@@ -322,7 +324,7 @@
       const emoji = ["✈️", "🚗", "🏨", "🍽️", "🅿️", "🏨"];
       return `${statusBar()}${museHead("more")}${appbar(SPACE.name, "A Space you built")}
         <div class="body">
-          <button class="banner" data-go="deck"><span><b>${waiting} decisions waiting on you</b><br><span class="small">Open them in Your Move</span></span><span aria-hidden="true">›</span></button>
+          <button class="banner widget t-amber" data-go="deck"><span class="emo" aria-hidden="true">🗂️</span><span style="flex:1"><b>${waiting} decisions waiting on you</b><br><span class="small blue">Open them in Your Move</span></span><span class="chev" aria-hidden="true">${ICON.chev}</span></button>
           <div class="space">${SPACE.items.map(([n, s, w], k) => `<div class="item ${w ? "wait" : ""}"><span class="emo" aria-hidden="true">${emoji[k]}</span><span class="it"><b>${esc(n)}</b><span class="st">${esc(s)}</span></span></div>`).join("")}</div>
           <p class="small muted" style="padding:10px 4px">Spaces stay organized by topic. Your Move pulls out the items that need a decision, and each card links back here.</p>
         </div>${tabbar("library")}`;
@@ -367,21 +369,22 @@
     let inner;
     if (c.type === "approve") {
       inner = `${facts(c.facts)}
-        <div class="btns"><button class="btn" data-deck="skip">Skip</button><button class="btn go" data-deck="go">${esc(c.go)}</button></div>`;
+        <div class="btns"><button class="btn" data-deck="skip">Skip</button><button class="btn go" data-deck="go">${ICON.spark}<span>${esc(c.go)}</span></button></div>`;
     } else {
       const sel = state.choices[c.id];
       inner = c.options.map((o) => optRow(o, sel === o.id, `data-opt="${c.id}:${o.id}"`)).join("")
         + (c.share ? `<button class="btn link small share" data-share>Share with the group</button>` : "")
         + facts(c.facts)
-        + `<div class="btns"><button class="btn" data-deck="skip">Skip for now</button><button class="btn go" data-deck="go" ${sel ? "" : "disabled"}>Confirm</button></div>`;
+        + `<div class="btns"><button class="btn" data-deck="skip">Skip for now</button><button class="btn go" data-deck="go" ${sel ? "" : "disabled"}>${ICON.spark}<span>Confirm</span></button></div>`;
     }
     return `<div class="deckcard ${behind ? "behind" : ""}" ${behind ? 'aria-hidden="true"' : 'id="topcard"'}>
       <div class="card dcard" style="height:100%;overflow-y:auto;margin:0">
-        <div class="spread">${pill(c.tier)}<button class="from" data-go="spaces">From: ${esc(c.space)}</button></div>
-        <h4>${esc(c.title)}</h4>
-        <p class="muted lead">${esc(c.lead)}</p>
-        ${inner}
-        <button class="btn link small" data-why="${c.id}">Details and why this pick</button>
+        <div class="ptop"><span class="pemo" aria-hidden="true">${c.emo || "✨"}</span><div class="ptext">
+          <div class="kline">${pill(c.tier)}<span class="sep" aria-hidden="true">·</span><button class="from" data-go="spaces">From: ${esc(c.space)}</button></div>
+          <h4>${esc(c.title)}</h4>
+          <p class="muted lead">${esc(c.lead)}</p></div></div>
+        <div class="widget t-${c.tint || "blue"}">${inner}</div>
+        <div class="pfoot"><button class="btn link small" data-why="${c.id}">${ICON.info}<span>Details and why this pick</span></button></div>
       </div></div>`;
   }
 
