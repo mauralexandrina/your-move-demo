@@ -81,7 +81,7 @@
           <div class="small muted">Where one task was waiting, in a real account</div>
           <div class="collapse" aria-hidden="true">
             <div class="chips scatter">${chips.map((c, k) => `<span class="chip" style="--k:${k}">${c}</span>`).join("")}</div>
-            <span class="chip one">Your Move</span>
+            <span class="chip one">↓ Your Move</span>
           </div>
           <p class="sr">Main chat, Goals, Ideas, Side chat, Dashboard</p>
           <p class="small" style="margin:10px 0 0">A clothing return showed up in three places, each asking for something different. The activity log said it had already failed.</p>

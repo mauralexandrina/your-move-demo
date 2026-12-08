@@ -171,10 +171,11 @@ button{font:inherit;cursor:pointer}
 .cover .card{margin:0}
 .cover h1{font-size:34px;line-height:1.05;margin:8px 0 0}
 .quote{margin:6px 0 0;font-size:14px;font-style:italic}
-.collapse{position:relative;margin-top:8px;min-height:64px}
-.collapse .one{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;opacity:0;animation:oneIn .5s ease 2.2s forwards}
-.collapse .scatter .chip{animation:gather 1s ease calc(1.2s + var(--k) * .08s) forwards}
-@keyframes gather{to{opacity:0;transform:scale(.6)}}
+.collapse{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.collapse .scatter{justify-content:center}
+.collapse .one{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;opacity:0;animation:oneIn .5s ease 2s forwards}
+.collapse .scatter .chip{animation:gather .9s ease calc(1s + var(--k) * .08s) forwards}
+@keyframes gather{to{opacity:.35;transform:scale(.92)}}
 @keyframes oneIn{to{opacity:1}}
 
 @media (max-width:1100px){
