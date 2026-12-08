@@ -12,8 +12,8 @@
     deckOrder: DECK.map((c) => c.id),   // cards still waiting, top first
     choices: {},           // card id -> option id
     log: [
-      { id: "seed1", tier: "low", icon: "↻", text: "Reordered dish soap, $9", why: "Notification. Went ahead at 6 PM after notice.", time: "Mon 6:00 PM", undoable: false },
-      { id: "seed2", tier: "med", icon: "✓", text: "Booked Christmas dinner for 4, Dec 25 7 PM", why: "Your Move card. You picked the suggested option.", time: "Sun 9:12 PM", undoable: true },
+      { id: "seed1", tier: "low", icon: "↻", text: "Reordered dish soap, $9", why: "Sent as a notification. Went ahead at 6 PM.", time: "Mon 6:00 PM", undoable: false },
+      { id: "seed2", tier: "med", icon: "✓", text: "Booked Christmas dinner for 4, Dec 25 7 PM", why: "Approved in Your Move. You picked the suggested option.", time: "Sun 9:12 PM", undoable: true },
       { id: "seed3", tier: "low", icon: "?", text: "Spot-check: reorder of trash bags, $14, sent to you for review", why: "Autopilot spot-check (1 in 10).", time: "Sat 10:02 AM", undoable: false }
     ],
     autopilot: false,
@@ -68,7 +68,7 @@
       const e = state.log.find((x) => x.id === logId);
       if (!e || e.undone) return;
       e.undoable = false;
-      e.why = `Your Move card from ${c.space}. You approved it. ${c.final.done}`;
+      e.why = `Approved in Your Move · ${c.space}. ${c.final.done}`;
       if (state.toast && state.toast.logId === logId) showToast(c.final.done, null, 3000);
       render();
     }, UNDO_WINDOW_MS);
@@ -208,7 +208,7 @@
           <path d="M0 640 L60 600 L130 630 L210 560 L280 620 L340 590 L390 615 V844 H0Z" fill="url(#m2)"/></svg>${statusBar(true)}
         <div class="clock"><div class="d">Tuesday, December 8</div><div class="t">9:41</div></div>
         <div class="notifs">${state.critical ? urgent : ""}${group}</div>
-        <p class="small lockfoot">Change batch time in Controls.</p></div>`;
+        <div class="lockfoot" aria-hidden="true"></div></div>`;
     },
 
     deck() {
@@ -222,7 +222,7 @@
       const resolved = DECK.length - left;
       const dots = DECK.map((_, k) => `<i class="${k < resolved ? "past" : k === resolved ? "on" : ""}"></i>`).join("");
       const cards = state.deckOrder.slice(0, 2).map((id, k) => deckCard(DECK.find((c) => c.id === id), k === 1)).reverse().join("");
-      return `${statusBar()}${museHead("sliders", "controls", "Controls")}${appbar("Your Move", `${left} waiting on you · at most 5 at a time`)}
+      return `${statusBar()}${museHead("sliders", "controls", "Controls")}${appbar("Your Move", `${left} waiting on you`)}
         <div class="body deckbody"><div class="dots" role="img" aria-label="${resolved} of ${DECK.length} done">${dots}</div><div class="deckwrap" id="deckwrap">${cards}</div></div>${tabbar("yourmove")}`;
     },
 
@@ -231,7 +231,7 @@
       const sel = state.choices[c.id] || "a";
       return `${statusBar()}<div class="sheetview">${sheetHead("Card detail", "Saturday dinner for 6")}
         <div class="body">
-            <div class="row" style="flex-wrap:wrap">${pill("med")}<span class="pill neutral">From: ${esc(c.space)}</span></div>
+            <div class="row" style="flex-wrap:wrap"><span class="pill med">${esc(c.due)}</span><span class="pill neutral">${esc(c.space)}</span></div>
             <h4>${esc(c.title)}</h4>
             <div class="group optgroup">${c.options.map((o) => optRow(o, sel === o.id, `data-detail-opt="${o.id}"`)).join("")}</div>
             <div class="why"><b>Why this pick.</b> ${esc(c.why)}</div>
@@ -253,7 +253,7 @@
           <div class="stamp">9:41 AM</div>
           <div class="bubble muse"><p>This one needs a full look before I book it, because it can't be refunded.</p></div>
           <div class="card review widget t-red">
-            ${pill("high")}
+            <span class="pill high">${TIERS.high.app}: can't be refunded</span>
             <h4>Boston to Lisbon, round trip</h4>
             <div class="hero">${route({ from: "BOS", fromName: "Boston", to: "LIS", toName: "Lisbon", when: "Mar 14 to Mar 22 · Round trip" })}</div>
             <div class="kv"><span class="muted">Dates</span><b>Mar 14 to Mar 22</b></div>
@@ -279,7 +279,7 @@
 
     autopilot() {
       const a = AUTOPILOT;
-      return `${statusBar()}${museHead()}${appbar("Your Move", "Earned autopilot · phase two")}
+      return `${statusBar()}${museHead()}${appbar("Your Move", "Suggested for you")}
         <div class="body">
           <div class="card widget t-green">
             <span class="pill low">Offer</span>
@@ -312,7 +312,7 @@
           <h3 class="sect">Task categories</h3>
           <div class="group">
           ${SETTINGS.map((s) => `<div class="setrow"><div class="spread" style="margin-bottom:8px"><b>${esc(s.name)}</b>${s.id === "reorders" && state.autopilot ? `<span class="pill low">Autopilot</span>` : ""}</div>
-            <div class="seg" role="group" aria-label="${esc(s.name)}">${["low", "med", "high"].map((k) => `<button class="${state.tiers[s.id] === k ? "on" : ""}" aria-pressed="${state.tiers[s.id] === k}" data-tier="${s.id}:${k}">${TIERS[k].name}</button>`).join("")}</div>
+            <div class="seg" role="group" aria-label="${esc(s.name)}">${["low", "med", "high"].map((k) => `<button class="${state.tiers[s.id] === k ? "on" : ""}" aria-pressed="${state.tiers[s.id] === k}" data-tier="${s.id}:${k}">${TIERS[k].app}</button>`).join("")}</div>
             ${state.floorNote === s.id ? `<p class="floornote" role="status">${esc(s.floorNote)}</p>` : ""}</div>`).join("")}
           </div>
           <h3 class="sect">Delivery</h3>
@@ -329,11 +329,10 @@
     spaces() {
       const waiting = SPACE.items.filter((x) => x[2]).length;
       const emoji = ["✈️", "🚗", "🏨", "🍽️", "🅿️", "🏨"];
-      return `${statusBar()}${museHead("more")}<div class="cover-art" aria-hidden="true"><span>✈️</span></div>${appbar(SPACE.name, "A Space you built · Jan 9 to Jan 14")}
+      return `${statusBar()}${museHead("more")}<div class="cover-art" aria-hidden="true"><span>✈️</span></div>${appbar(SPACE.name, `Jan 9 to Jan 14 · ${SPACE.items.length} items`)}
         <div class="body">
           <button class="banner widget t-amber" data-go="deck"><span class="emo" aria-hidden="true">🗂️</span><span style="flex:1"><b>${waiting} decisions waiting on you</b><br><span class="small blue">Open them in Your Move</span></span><span class="chev" aria-hidden="true">${ICON.chev}</span></button>
           <div class="space">${SPACE.items.map(([n, s, w], k) => `<div class="item ${w ? "wait" : ""}"><span class="emo" aria-hidden="true">${emoji[k]}</span><span class="it"><b>${esc(n)}</b><span class="st">${esc(s)}</span></span></div>`).join("")}</div>
-          <p class="small muted" style="padding:10px 4px">Spaces stay organized by topic. Your Move pulls out the items that need a decision, and each card links back here.</p>
         </div>${tabbar("library")}`;
     },
 
@@ -402,7 +401,7 @@
     return `<div class="deckcard ${behind ? "behind" : ""}" ${behind ? 'aria-hidden="true"' : 'id="topcard"'}>
       <div class="card dcard" style="height:100%;overflow-y:auto;margin:0">
         <div class="ptop"><span class="pemo" aria-hidden="true">${c.emo || "✨"}</span><div class="ptext">
-          <div class="kline">${pill(c.tier)}<span class="sep" aria-hidden="true">·</span><button class="from" data-go="spaces">From: ${esc(c.space)}</button></div>
+          <div class="kline"><span class="pill ${c.tier}">${esc(c.due || TIERS[c.tier].app)}</span><span class="sep" aria-hidden="true">·</span><button class="from" data-go="spaces">${esc(c.space)}</button></div>
           <h4>${esc(c.title)}</h4>
           <p class="${c.hero && c.hero.replacesLead ? "sr" : "muted lead"}">${esc(c.lead)}</p></div></div>
         <div class="widget t-${c.tint || "blue"}">${hero(c.hero)}${inner}</div>
@@ -423,7 +422,7 @@
         if (!o) return;
         text = `${c.title.split(":")[0]}: ${o.name}`;
       } else text = `${c.go}: ${c.title}`;
-      logId = addLog({ tier: "med", icon: "✓", text, why: `Your Move card from ${c.space}. You approved it.${c.final ? " " + c.final.doing : ""}`, ref: { kind: "deck", id: c.id } });
+      logId = addLog({ tier: "med", icon: "✓", text, why: `Approved in Your Move · ${c.space}.${c.final ? " " + c.final.doing : ""}`, ref: { kind: "deck", id: c.id } });
       if (c.final) holdFinal(logId, c);
     } else {
       addLog({ tier: "med", icon: "↷", text: `Skipped: ${c.title}`, why: "Stays in Your Move until its deadline, then follows its stated default.", undoable: false });
@@ -469,13 +468,13 @@
     if (d.deck) return deckAction(d.deck);
     if (d.why) return openWhy(d.why);
     if ("resetDeck" in d) { state.deckOrder = DECK.map((c) => c.id); state.choices = {}; return render(); }
-    if ("share" in d) { showToast("Phase two: send the 3 options to the group chat to vote."); return render(); }
+    if ("share" in d) { showToast("Sent the 3 options to the Friends chat to vote."); return render(); }
     if (d.detailOpt) { state.choices.dinner = d.detailOpt; return render(); }
     if ("faceid" in d) {
       state.flight = "scan"; render();
       setTimeout(() => {
         state.flight = "ok";
-        addLog({ tier: "high", icon: "✈", text: "Booked Boston to Lisbon, $912", why: "Thread review. Confirmed with Face ID.", undoable: false });
+        addLog({ tier: "high", icon: "✈", text: "Booked Boston to Lisbon, $912", why: "Full review. Confirmed with Face ID.", undoable: false });
         if (SCREENS[state.i].id === "thread") render();
       }, 1000);
       return;
@@ -483,7 +482,7 @@
     if ("ask" in d) { state.askedQ = true; render(); const b = $(".body", screenEl); if (b) b.scrollTop = b.scrollHeight; return; }
     if (d.routeGo) { state.route = d.routeGo; return go(SCREENS.findIndex((x) => x.id === "routing")); }
     if (d.autopilot) {
-      if (d.autopilot === "on") { state.autopilot = true; addLog({ tier: "low", icon: "⚙", text: "Turned on autopilot for household reorders", why: "Earned autopilot. Cap $50 an order, 1 in 10 spot-checked.", ref: { kind: "autopilot" } }); }
+      if (d.autopilot === "on") { state.autopilot = true; addLog({ tier: "low", icon: "⚙", text: "Turned on autopilot for household reorders", why: "Up to $50 an order. 1 in 10 still comes to you as a spot-check.", ref: { kind: "autopilot" } }); }
       if (d.autopilot === "off") { state.autopilot = false; addLog({ tier: "low", icon: "⚙", text: "Turned off autopilot for household reorders", why: "You turned it off. Reorders come to you again.", undoable: false }); }
       if (d.autopilot === "later") showToast("Muse will not ask again for 30 days.");
       return render();

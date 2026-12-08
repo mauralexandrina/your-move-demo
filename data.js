@@ -44,7 +44,7 @@ const SCREENS = [
       h: "Low-stakes, reversible tasks go ahead after notice, at a time you can predict",
       p: [
         "Interviewees said notifications come at random times. Your Move sends decisions in one daily batch, at 6 PM by default (a placeholder we would test), so Dana knows when to look. Only time-critical items are sent right away, and each one says why it couldn't wait.",
-        "Each item carries what, how much, when and what Muse will do. A reversible task goes ahead unless Dana skips. Tap the batch to open it, then try Skip or Approve.",
+        "Each item carries what, how much, when and what Muse will do. A reversible task goes ahead unless Dana skips. Tap the batch to open it, then try Skip or Approve. The batch time is a setting in Controls.",
         "If Dana skips the batch, nothing silent happens to anything that matters. Reversible items follow their stated default. Everything else waits, comes back in the next batch with its deadline shown, and after two skipped batches Muse sends one reminder."
       ],
       tags: ["R1 Silence follows reversibility", "R2 Everything needed to decide", "R4 Deadline and default"],
@@ -59,7 +59,7 @@ const SCREENS = [
       p: [
         "Medium-stakes tasks are batched into one deck with a recommended option. Two kinds of card: approve Muse's plan, or choose among options with one marked Suggested.",
         "A short stack fits decisions: a small, bounded set that can be finished in one sitting on a phone. It is not a Stories-style feed. The format follows the shape of a decision, and it ends when nothing is waiting.",
-        "Swipe right to go ahead, left to skip, or use the buttons. Choosing among options always takes a tap first. Undo puts the card back on top. For a send or a cancellation, undo means Muse waits a few seconds before acting, like undo send in email. If more than five things are waiting, the deck shows the five with the nearest deadlines.",
+        "Swipe right to go ahead, left to skip, or use the buttons. Choosing among options always takes a tap first. Undo puts the card back on top. For a send or a cancellation, undo means Muse waits a few seconds before acting, like undo send in email. If more than five things are waiting, the deck shows the five with the nearest deadlines. Each card shows its deadline where the tier name would be, because that is what Dana needs to know. Sharing the dinner options with the group is a phase-two idea.",
         "Why Meta builds this: Muse already does the legwork on tasks that end in a purchase or a booking. Every task that stalls on \"waiting on you\" is a transaction that never happens. Your Move turns more of that work into completed tasks, and completed tasks are where Muse can earn transaction fees."
       ],
       tags: ["R6 Batch with a recommendation", "R4 Deadline and default"],
@@ -181,9 +181,9 @@ const ROUTE_TASKS = [
 ];
 
 const TIERS = {
-  low: { name: "Notification", desc: "One tap. Reversible tasks go ahead after notice." },
-  med: { name: "Your Move card", desc: "Batched deck with a suggested option." },
-  high: { name: "Thread review", desc: "Full details, Face ID, defaults to no." }
+  low: { name: "Notification", app: "Notification", desc: "One tap. Reversible tasks go ahead after notice." },
+  med: { name: "Your Move card", app: "Your Move", desc: "Batched deck with a suggested option." },
+  high: { name: "Thread review", app: "Full review", desc: "Full details, Face ID, defaults to no." }
 };
 
 // Daily batch items. {batch} is replaced with the batch time set in Controls.
@@ -201,7 +201,7 @@ const LOCK_URGENT = {
 
 const DECK = [
   {
-    id: "fare", emo: "✈️", tint: "blue",
+    id: "fare", due: "Held until 9 PM tonight", emo: "✈️", tint: "blue",
     hero: { replacesLead: true, kind: "route", from: "BOS", fromName: "Boston", to: "SFO", toName: "San Francisco", when: "Jan 9 · 7:05 AM · Nonstop", price: "$214", was: "$289" }, type: "approve", tier: "med", space: "Winter Trip",
     title: "Fare dropped: Boston to San Francisco",
     lead: "Jan 9, 7:05 AM nonstop, $214 (was $289).",
@@ -210,7 +210,7 @@ const DECK = [
     paid: false
   },
   {
-    id: "job", emo: "💼", tint: "green",
+    id: "job", due: "Closes Fri", emo: "💼", tint: "green",
     hero: { replacesLead: true, kind: "match", n: 6, of: 7, label: "criteria matched", chips: ["Remote", "Posted 2 days ago"] }, type: "approve", tier: "med", space: "Job Search",
     title: "Strong match: Product Manager, Northwind Health",
     lead: "Matches 6 of your 7 criteria. Remote, posted 2 days ago.",
@@ -219,7 +219,7 @@ const DECK = [
     paid: false
   },
   {
-    id: "dinner", emo: "🍽️", tint: "amber", type: "choose", tier: "med", space: "Friends",
+    id: "dinner", due: "Holds released Thu, 5 PM", emo: "🍽️", tint: "amber", type: "choose", tier: "med", space: "Friends",
     title: "Saturday dinner for 6: pick a spot",
     lead: "Two people in the group chat said they're vegetarian.",
     options: [
@@ -232,7 +232,7 @@ const DECK = [
     why: "Marigold fits both vegetarians, is under your $50 limit and is 10 minutes from everyone. Harbor Table is a paid placement, so it is labeled and never suggested."
   },
   {
-    id: "outfit", emo: "👗", tint: "violet", type: "choose", tier: "med", space: "Holiday Party",
+    id: "outfit", due: "Order by Dec 12", emo: "👗", tint: "violet", type: "choose", tier: "med", space: "Holiday Party",
     title: "Dress for the Dec 19 party: pick one",
     lead: "All in your size, all arrive by Dec 16, all free to return.",
     options: [
@@ -244,7 +244,7 @@ const DECK = [
     why: "Closest to the two dresses you saved, within budget and arrives with three days to spare."
   },
   {
-    id: "rental", emo: "🚗", tint: "blue",
+    id: "rental", due: "Free to cancel until Dec 20", emo: "🚗", tint: "blue",
     hero: { kind: "pair", when: "Jan 9 to Jan 14 · SFO", rows: [["Older booking", "About $1,108", "Cancel"], ["Newer booking", "Has the car seat", "Keep"]] }, type: "approve", tier: "med", space: "Winter Trip",
     title: "You have two rental cars for the same trip",
     lead: "Cancel the older booking and keep the newer one.",
