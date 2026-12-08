@@ -492,8 +492,15 @@
   $("#prev").addEventListener("click", () => go(state.i - 1));
   $("#next").addEventListener("click", () => go(state.i + 1));
   document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, select, textarea")) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape") { const sh = $(".sheet", screenEl); if (sh) sh.remove(); return; }
     if (e.key === "ArrowRight") go(state.i + 1);
     if (e.key === "ArrowLeft") go(state.i - 1);
+  });
+  window.addEventListener("hashchange", () => {
+    const k = SCREENS.findIndex((s) => s.id === location.hash.slice(1));
+    if (k >= 0 && k !== state.i) go(k);
   });
 
   $("#concept-label").textContent = CONFIG.label(CONFIG.SURNAME);

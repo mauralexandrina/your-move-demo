@@ -2,6 +2,8 @@
   --bg:#f4f2ee; --ink:#1d1d1f; --muted:#6b6b70; --line:#e2dfd8; --card:#fff;
   --accent:#2f5bea; --accent-soft:#e8eefe; --ok:#1f8a5b; --ok-soft:#e3f4ec;
   --warn:#b86e00; --warn-soft:#fdf1dc; --risk:#c2362f; --risk-soft:#fbe6e4;
+  /* darker text tones for labels on the soft tier backgrounds (contrast 4.5:1+) */
+  --ok-ink:#17694a; --warn-ink:#8a5300; --risk-ink:#a52a24;
   --radius:18px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 *{box-sizing:border-box}
@@ -16,7 +18,7 @@ button{font:inherit;cursor:pointer}
 
 .layout{display:grid;grid-template-columns:240px minmax(360px,1fr) 340px;gap:28px;max-width:1240px;margin:0 auto;padding:28px 24px}
 .steps{display:flex;flex-direction:column;gap:4px}
-.steps button{all:unset;cursor:pointer;padding:9px 12px;border-radius:10px;font-size:14px;color:var(--muted);display:flex;gap:10px}
+.steps button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 12px;align-items:center;border-radius:10px;font-size:14px;color:var(--muted);display:flex;gap:10px}
 .steps button .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
 .steps button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 0 var(--line)}
 .steps button.on .n{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -36,7 +38,7 @@ button{font:inherit;cursor:pointer}
 .notes p{margin:0 0 12px;color:#333}
 .notes .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .tag{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
-.tag.q{background:var(--warn-soft);color:var(--warn)}
+.tag.q{background:var(--warn-soft);color:var(--warn-ink)}
 .notes h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
 .notes ul{margin:0;padding-left:18px}
 .notes li{margin-bottom:6px}
@@ -47,10 +49,10 @@ button{font:inherit;cursor:pointer}
 .appbar h1{font-size:24px;margin:0}
 .appbar p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .body{flex:1;overflow-y:auto;padding:0 16px 20px}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
-.pill.low{background:var(--ok-soft);color:var(--ok)}
-.pill.med{background:var(--warn-soft);color:var(--warn)}
-.pill.high{background:var(--risk-soft);color:var(--risk)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.pill.low{background:var(--ok-soft);color:var(--ok-ink)}
+.pill.med{background:var(--warn-soft);color:var(--warn-ink)}
+.pill.high{background:var(--risk-soft);color:var(--risk-ink)}
 .pill.paid{background:#efe9ff;color:#5b3cc4}
 .pill.neutral{background:#efede8;color:var(--ink)}
 .rank{margin-top:8px;border-top:1px solid #f0eee9;padding-top:6px}
@@ -127,7 +129,7 @@ button{font:inherit;cursor:pointer}
 .lock .clock .d{font-size:16px;opacity:.85}
 .notif{background:rgba(255,255,255,.88);color:var(--ink);border-radius:18px;padding:12px 14px;margin:10px 12px;backdrop-filter:blur(10px)}
 .notif b{display:block}
-.notif .app{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.notif .app{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
 .notif .acts{display:flex;gap:8px;margin-top:10px}
 .notif .acts button{flex:1;border:0;border-radius:10px;padding:9px;background:rgba(0,0,0,.07);font-weight:600}
 .notif .acts button.go{background:var(--ink);color:#fff}
@@ -172,14 +174,14 @@ button{font:inherit;cursor:pointer}
 .logitem .ic.low{background:var(--ok-soft)} .logitem .ic.med{background:var(--warn-soft)} .logitem .ic.high{background:var(--risk-soft)}
 .logitem.undone{opacity:.45;text-decoration:line-through}
 .seg{display:flex;background:#efede8;border-radius:10px;padding:3px;gap:2px}
-.seg button{flex:1;border:0;background:none;border-radius:8px;padding:6px 4px;font-size:11px;font-weight:600;color:var(--muted)}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:6px 4px;min-height:44px;font-size:12px;line-height:1.2;font-weight:600;color:var(--muted)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .setrow{padding:12px 0;border-bottom:1px solid #eeece7}
 .sect{font-size:15px;margin:18px 0 2px}
 .sect:first-child{margin-top:4px}
 .floornote{margin:8px 0 0;font-size:12px;font-weight:600;color:var(--risk)}
 input[type=time]{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;background:#fff;color:var(--ink)}
-.never{display:flex;justify-content:space-between;padding:10px 12px;background:var(--risk-soft);border-radius:12px;margin-top:6px;font-size:14px}
+.never{color:var(--ink);display:flex;justify-content:space-between;padding:10px 12px;background:var(--risk-soft);border-radius:12px;margin-top:6px;font-size:14px}
 .toggle{width:44px;height:26px;border-radius:13px;background:#ddd;position:relative;border:0;flex:none}
 .toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .toggle.on{background:var(--ok)}
@@ -235,4 +237,18 @@ input[type=time]{font:inherit;font-size:14px;border:1px solid var(--line);border
   .notch{display:none}
   .screen{border-radius:0}
   .notes{margin:0 12px}
+}
+
+/* accessibility */
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.steps button:focus-visible{outline:3px solid var(--accent)}
+.btn,.primary,.ghost,.chip,.notif .acts button,.toast button,.steps button,.opt{min-height:44px}
+button.chip{padding:6px 12px}
+.from{min-height:44px}
+.toggle{min-height:26px;padding:0;box-shadow:0 0 0 9px transparent}
+.never span:last-child{color:var(--risk-ink)!important}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .collapse .one{opacity:1}
+  .collapse .scatter .chip{opacity:.35}
 }
