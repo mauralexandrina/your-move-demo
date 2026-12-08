@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.5 (Dec 8, 2026): app-real copy and consistent examples
+
+- **No presentation text on app screens:**
+  - "At most 5 at a time", "phase two", "A Space you built", the Spaces explainer and "Change batch time in Controls." moved to the notes panel.
+  - Cards show their deadline ("Held until 9 PM tonight") instead of the tier name.
+  - Settings, the thread and the log use plain words: Notification, Your Move, Full review. The explainer screens and the paper keep the design terms.
+- **Examples now follow the prototype's own rules:**
+  - **Job card:** it now only saves the role and drafts a note. Sending an application reaches someone new and can't be taken back, so by the routing rule and the never-list it would come back as a full review.
+  - **Rental card:** the cancellation says "Rebooking would be at today's price." It no longer claims it can't be undone, which would have sent it to full review.
+  - **Trap card:** it uses the deck's own dresses (navy midi, black slip dress).
+  - **Paper towels:** kept on purpose. The lock-screen notes explain that low stakes should feel like nothing, and that the reorders build the autopilot track record.
+
 ## v2.4 (Dec 8, 2026): richer visuals
 
 Maura found v2.3 bland, so the screens got more visual craft. Every visual is drawn from facts already on the card, so no new numbers or claims were added.

@@ -45,6 +45,7 @@ const SCREENS = [
       p: [
         "Interviewees said notifications come at random times. Your Move sends decisions in one daily batch, at 6 PM by default (a placeholder we would test), so Dana knows when to look. Only time-critical items are sent right away, and each one says why it couldn't wait.",
         "Each item carries what, how much, when and what Muse will do. A reversible task goes ahead unless Dana skips. Tap the batch to open it, then try Skip or Approve. The batch time is a setting in Controls.",
+        "The paper towels are boring on purpose. Low stakes should feel like nothing, and these routine reorders are the track record that later earns autopilot (screen 7). The refund follow-up beside them shows Muse doing real work for Dana.",
         "If Dana skips the batch, nothing silent happens to anything that matters. Reversible items follow their stated default. Everything else waits, comes back in the next batch with its deadline shown, and after two skipped batches Muse sends one reminder."
       ],
       tags: ["R1 Silence follows reversibility", "R2 Everything needed to decide", "R4 Deadline and default"],
@@ -60,6 +61,7 @@ const SCREENS = [
         "Medium-stakes tasks are batched into one deck with a recommended option. Two kinds of card: approve Muse's plan, or choose among options with one marked Suggested.",
         "A short stack fits decisions: a small, bounded set that can be finished in one sitting on a phone. It is not a Stories-style feed. The format follows the shape of a decision, and it ends when nothing is waiting.",
         "Swipe right to go ahead, left to skip, or use the buttons. Choosing among options always takes a tap first. Undo puts the card back on top. For a send or a cancellation, undo means Muse waits a few seconds before acting, like undo send in email. If more than five things are waiting, the deck shows the five with the nearest deadlines. Each card shows its deadline where the tier name would be, because that is what Dana needs to know. Sharing the dinner options with the group is a phase-two idea.",
+        "The job card only saves the role and drafts a note. Sending an application reaches someone new and can't be taken back, so by the routing rule and the never-list it would come back as a full review. The rental cancellation stays here because the newer booking remains. Undoing it would mean rebooking, which costs something but is possible.",
         "Why Meta builds this: Muse already does the legwork on tasks that end in a purchase or a booking. Every task that stalls on \"waiting on you\" is a transaction that never happens. Your Move turns more of that work into completed tasks, and completed tasks are where Muse can earn transaction fees."
       ],
       tags: ["R6 Batch with a recommendation", "R4 Deadline and default"],
@@ -166,7 +168,7 @@ const TEST_PLAN = {
     ["Guardrails", "undo within 24 hours, 7-day regret (reversal or complaint), notification opt-out, autopilot undo rate, spot-check failures"],
     ["Trap card", "one card per deck has a wrong detail (wrong size or wrong date), to see if people check or just approve"]
   ],
-  trap: { title: "Return the green dress", note: "Dana is keeping the green dress and returning the black one." }
+  trap: { title: "Return the navy midi", note: "Dana is keeping the navy midi and returning the black slip dress." }
 };
 
 // Routing examples: scores 1 to 3 on each part.
@@ -214,8 +216,8 @@ const DECK = [
     hero: { replacesLead: true, kind: "match", n: 6, of: 7, label: "criteria matched", chips: ["Remote", "Posted 2 days ago"] }, type: "approve", tier: "med", space: "Job Search",
     title: "Strong match: Product Manager, Northwind Health",
     lead: "Matches 6 of your 7 criteria. Remote, posted 2 days ago.",
-    facts: [["Muse will send", "Resume v3 and your short note"], ["Closes", "Fri"], ["If you do nothing", "Not sent"]],
-    go: "Apply", final: { doing: "Sending in 10 seconds.", done: "Sent, so it can't be undone." }, why: "You asked to hear about health tech PM roles that are remote and above your salary floor. The one miss: it asks for 3 years of B2B experience; you have 2.",
+    facts: [["Muse will", "Save the role and draft your note from Resume v3"], ["Nothing is sent", "Sending comes to you as a full review"], ["If you do nothing", "Not saved"]],
+    go: "Save and draft", why: "You asked to hear about health tech PM roles that are remote and above your salary floor. The one miss: it asks for 3 years of B2B experience; you have 2.",
     paid: false
   },
   {
@@ -249,7 +251,7 @@ const DECK = [
     title: "You have two rental cars for the same trip",
     lead: "Cancel the older booking and keep the newer one.",
     facts: [["Older booking", "About $1,108"], ["Cancellation", "Free until Dec 20"], ["If you do nothing", "Both stay booked"]],
-    go: "Cancel the older one", final: { doing: "Cancelling in 10 seconds.", done: "Cancelled, so it can't be undone." }, why: "Both cover Jan 9 to Jan 14 at SFO. The newer one is $240 cheaper and has the car seat you asked for.",
+    go: "Cancel the older one", final: { doing: "Cancelling in 10 seconds.", done: "Cancelled. Rebooking would be at today's price." }, why: "Both cover Jan 9 to Jan 14 at SFO. The newer one is $240 cheaper and has the car seat you asked for.",
     paid: false
   }
 ];
