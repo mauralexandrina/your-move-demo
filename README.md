@@ -23,6 +23,8 @@ Link to a single screen with its hash, for example `#deck` or `#test`.
 | 10 | `#spaces` | Works with Spaces | Spaces organize by topic, and Your Move organizes by what needs you. |
 | 11 | `#test` | How we'd test it | A planned 2x2 test of format vs call to action, with a trap-card demo. Not yet run. |
 
+The phone screens follow the Muse app's design language (dark theme, avatar header, floating tab bar) so the concept reads as part of the app, but they use no Muse logo, app icon or mascot.
+
 The notes panel beside each screen names the design rules (R1 to R7) and the course questions it answers.
 
 ## Run it

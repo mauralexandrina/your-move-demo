@@ -68,8 +68,40 @@
     return "low";
   }
 
-  const statusBar = (dark) => `<div class="status" style="${dark ? "color:#fff" : ""}"><span>9:41</span><span>●●● ▮</span></div>`;
+  // ---------- Muse-style chrome (generic avatar, no logo) ----------
+  const svg = (d, w = 24) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    chat: svg('<path d="M12 4c4.7 0 8 3 8 7s-3.3 7-8 7c-1 0-2-.1-2.9-.4L5 19l1-3.3C4.7 14.4 4 12.8 4 11c0-4 3.3-7 8-7z"/>'),
+    feed: svg('<rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 9h6M9 12.5h6M9 16h3"/>'),
+    ideas: svg('<path d="M9 17h6M10 20h4M12 4a5.5 5.5 0 0 0-3.3 9.9c.5.4.8 1 .8 1.6V16h5v-.5c0-.6.3-1.2.8-1.6A5.5 5.5 0 0 0 12 4z"/>'),
+    goals: svg('<rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>'),
+    yourmove: svg('<rect x="6" y="3.5" width="12" height="15" rx="2.5"/><path d="M4 7v11a3 3 0 0 0 3 3h9"/><path d="M9.5 10.5l1.8 1.8 3.4-3.6"/>'),
+    library: svg('<circle cx="7.5" cy="7.5" r="3"/><path d="M16.5 4.2l3.2 5.3h-6.4z"/><circle cx="7.5" cy="16.5" r="3"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/>'),
+    menu: svg('<path d="M6 9h12M6 15h12"/>'),
+    more: svg('<circle cx="6.5" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="17.5" cy="12" r=".6" fill="currentColor"/>'),
+    close: svg('<path d="M7 7l10 10M17 7L7 17"/>'),
+    plus: svg('<path d="M12 6v12M6 12h12"/>', 22),
+    mic: svg('<rect x="9.5" y="4" width="5" height="10" rx="2.5"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3"/>', 22),
+    chev: svg('<path d="M10 7l5 5-5 5"/>', 18)
+  };
+  const statusBar = (dark) => `<div class="status ${dark ? "onphoto" : ""}"><span>9:41</span><span class="island" aria-hidden="true"></span><span class="sicons" aria-hidden="true"><svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg viewBox="0 0 26 12" width="25" height="12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".45"/></svg></span></div>`;
+  // Header: round glass buttons and a centered assistant avatar with its name pill.
+  const museHead = (right) => `<div class="mhead">
+      <span class="rbtn" aria-hidden="true">${ICON.menu}</span>
+      <div class="avatar" aria-hidden="true"><span class="orb"></span><span class="aname">Muse</span></div>
+      ${right ? `<span class="rbtn" aria-hidden="true">${ICON[right]}</span>` : `<span class="rbtn blank"></span>`}
+    </div>`;
   const appbar = (h, p) => `<div class="appbar"><h1>${h}</h1>${p ? `<p>${p}</p>` : ""}</div>`;
+  // Floating tab bar. Your Move is the proposed new tab; only demo screens are tappable.
+  const TABS = [["chat", "Main chat", "thread"], ["feed", "Feed"], ["ideas", "Ideas"], ["goals", "Goals"], ["yourmove", "Your Move", "deck"], ["library", "Library", "spaces"]];
+  const tabbar = (active) => `<nav class="tabbar" aria-label="App tabs">${TABS.map(([k, label, to]) => {
+      const badge = k === "yourmove" && state.deckOrder.length ? `<span class="badge">${state.deckOrder.length}</span>` : "";
+      return to
+        ? `<button class="tab ${active === k ? "on" : ""}" data-go="${to}" aria-label="${label}"${active === k ? ' aria-current="page"' : ""}>${ICON[k]}${badge}</button>`
+        : `<span class="tab" aria-hidden="true">${ICON[k]}</span>`;
+    }).join("")}</nav>`;
+  const sheetHead = (title, sub, back = "deck") => `<div class="shead"><span class="grab" aria-hidden="true"></span>
+      <div class="shrow"><span class="rbtn blank"></span><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div><button class="rbtn" data-go="${back}" aria-label="Close">${ICON.close}</button></div></div>`;
   const pill = (tier) => `<span class="pill ${tier}">${TIERS[tier].name}</span>`;
   const facts = (list) => `<dl class="facts">${list.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
 
@@ -77,8 +109,7 @@
   const views = {
     problem() {
       const chips = ["Main chat", "Goals", "Ideas", "Side chat", "Dashboard"];
-      return `<div class="cover">
-        ${statusBar()}
+      return `${statusBar()}<div class="body cover">
         <span class="pill med" style="align-self:flex-start">Concept</span>
         <h1>Your Move</h1>
         <p class="muted" style="margin:0">Muse already does the legwork. What it can't do is decide for you, and today those decisions are scattered.</p>
@@ -96,7 +127,7 @@
           ${QUOTES.map((q) => `<p class="quote">"${esc(q)}"</p>`).join("")}
         </div>
         <div class="card">
-          <b>Your Move:</b> <span class="small muted">one place for everything waiting on you, with each task sent to the lightest surface that is safe for its stakes.</span>
+          <b>Your Move:</b> <span class="muted">one place for everything waiting on you, with each task sent to the lightest surface that is safe for its stakes.</span>
         </div>
       </div>`;
     },
@@ -121,6 +152,7 @@
 
     lock() {
       const bt = shortTime(state.batchTime);
+      const appIcon = `<span class="appicon" aria-hidden="true">✦</span>`;
       const items = LOCK_NOTIFS.map((x) => {
         const st = state.notifs[x.id];
         return `<div class="bitem">
@@ -130,26 +162,27 @@
                : `<div class="acts"><button data-notif="${x.id}" data-act="skip">${x.stop}</button><button class="go" data-notif="${x.id}" data-act="go">${x.go}</button></div>`}
         </div>`;
       }).join("");
-      const urgent = `<div class="notif urgent">
-          <div class="spread"><span class="app">Your Move</span><span class="small muted">now</span></div>
-          ${state.critical ? `<div class="sentnow">${esc(LOCK_URGENT.why)}</div>` : ""}
+      const urgentBody = `<div class="sentnow">${esc(LOCK_URGENT.why)}</div>
           <b>${esc(LOCK_URGENT.title)}</b>
           <div class="small">${esc(LOCK_URGENT.body)}</div>
-          <div class="acts"><button class="go" data-go="deck">Open</button></div>
+          <div class="acts"><button class="go" data-go="deck">Open</button></div>`;
+      const urgent = `<div class="notif urgent">
+          <div class="nhead">${appIcon}<span class="app">Muse</span><span class="when">now</span></div>
+          ${urgentBody}
         </div>`;
-      const held = state.critical ? "" : `<div class="bitem"><div class="small muted">Held for the batch. Time-critical alerts are off in Controls.</div>${urgent.replace('<div class="notif urgent">', "<div>").replace('<div class="spread"><span class="app">Your Move</span><span class="small muted">now</span></div>', "")}</div>`;
+      const held = state.critical ? "" : `<div class="bitem"><div class="small muted">Held for the batch. Time-critical alerts are off in Controls.</div>${urgentBody}</div>`;
       const count = LOCK_NOTIFS.length + (state.critical ? 0 : 1);
       const group = `<div class="notif group ${state.batchOpen ? "open" : ""}">
           <button class="grouphead" data-batch aria-expanded="${state.batchOpen}">
-            <span class="app">Your Move · Daily batch, ${fmtTime(state.batchTime)}</span>
-            <span class="small muted">${state.batchOpen ? "Show less" : `${count} decisions`}</span>
+            ${appIcon}<span class="app">Your Move · Daily batch, ${fmtTime(state.batchTime)}</span>
+            <span class="when">${state.batchOpen ? "Show less" : `${count} decisions`}</span>
           </button>
           ${state.batchOpen
             ? held + items + `<button class="more" data-go="deck">+ 4 decisions in Your Move</button>`
-            : `<div class="small">${LOCK_NOTIFS.map((x) => esc(x.title)).join(" · ")}</div><div class="small muted" style="margin-top:4px">Tap to open</div>`}
+            : `<div class="small gsum">${LOCK_NOTIFS.map((x) => esc(x.title)).join(" · ")}</div><div class="small gsum muted">Tap to open</div>`}
         </div>`;
       return `<div class="lock">${statusBar(true)}
-        <div class="clock"><div class="t">9:41</div><div class="d">Tuesday, December 8</div></div>
+        <div class="clock"><div class="d">Tuesday, December 8</div><div class="t">9:41</div></div>
         <div class="notifs">${state.critical ? urgent : ""}${group}</div>
         <p class="small lockfoot">Change batch time in Controls.</p></div>`;
     },
@@ -157,52 +190,51 @@
     deck() {
       const left = state.deckOrder.length;
       if (left <= 0) {
-        return `${statusBar()}${appbar("Your Move", "All caught up")}
+        return `${statusBar()}${museHead()}${appbar("Your Move", "All caught up")}
           <div class="body"><div class="done"><div class="big" aria-hidden="true">✓</div><h3>Nothing is waiting on you</h3>
-          <p class="muted small">Your choices are in the activity log, where you can undo them.</p>
-          <button class="btn" data-reset-deck>Replay the deck</button></div></div>`;
+          <p class="muted">Your choices are in the activity log, where you can undo them.</p>
+          <button class="btn" data-reset-deck>Replay the deck</button></div></div>${tabbar("yourmove")}`;
       }
       const resolved = DECK.length - left;
       const dots = DECK.map((_, k) => `<i class="${k < resolved ? "past" : k === resolved ? "on" : ""}"></i>`).join("");
       const cards = state.deckOrder.slice(0, 2).map((id, k) => deckCard(DECK.find((c) => c.id === id), k === 1)).reverse().join("");
-      return `${statusBar()}${appbar("Your Move", `${left} waiting on you · at most 5 at a time`)}
-        <div class="body"><div class="dots" role="img" aria-label="${resolved} of ${DECK.length} done">${dots}</div><div class="deckwrap" id="deckwrap">${cards}</div></div>`;
+      return `${statusBar()}${museHead()}${appbar("Your Move", `${left} waiting on you · at most 5 at a time`)}
+        <div class="body deckbody"><div class="dots" role="img" aria-label="${resolved} of ${DECK.length} done">${dots}</div><div class="deckwrap" id="deckwrap">${cards}</div></div>${tabbar("yourmove")}`;
     },
 
     detail() {
       const c = DECK.find((x) => x.id === "dinner");
       const sel = state.choices[c.id] || "a";
-      return `${statusBar()}${appbar("Card detail", "Saturday dinner for 6")}
+      return `${statusBar()}<div class="sheetview">${sheetHead("Card detail", "Saturday dinner for 6")}
         <div class="body">
-          <div class="card">
             <div class="row" style="flex-wrap:wrap">${pill("med")}<span class="pill neutral">From: ${esc(c.space)}</span></div>
             <h4>${esc(c.title)}</h4>
             ${c.options.map((o) => optRow(o, sel === o.id, `data-detail-opt="${o.id}"`)).join("")}
             <div class="why"><b>Why this pick.</b> ${esc(c.why)}</div>
             <p class="small"><span class="pill paid">Paid placement</span> Harbor Table paid to be shown. It is never the suggested option.</p>
-            ${facts([["Approval covers", "6 people, Sat 7:30 PM, up to $50 a person"], ["If any of that changes", "Approval is void and the card returns"], ...c.facts])}
+            <div class="group">${facts([["Approval covers", "6 people, Sat 7:30 PM, up to $50 a person"], ["If any of that changes", "Approval is void and the card returns"], ...c.facts])}</div>
             <details class="rank">
               <summary>How Muse ranked these</summary>
               <div class="bars rankbars">${RANKING.map(([k, v]) => `<span>${esc(k)}</span><span class="bar" role="img" aria-label="${v}%"><i style="width:${v}%"></i></span><span class="v">${v}%</span>`).join("")}</div>
               <p class="small" style="margin:8px 0 0;font-weight:600">Paid placement never changes the ranking.</p>
             </details>
-          </div>
-        </div>`;
+        </div></div>`;
     },
 
     thread() {
       const f = ROUTE_TASKS.find((x) => x.id === "flight").s;
       const breakdown = `Money ${f.Money} · Reversibility ${f.Reversibility} · Others ${f.Others} · Time ${f["Time pressure"]} · Frequency ${f.Frequency} = ${total(f)}`;
-      return `${statusBar()}${appbar("Muse", "Thread review · high stakes")}
-        <div class="body">
-          <div class="bubble muse"><span class="small muted">Muse</span><p>This one needs a full look before I book it, because it can't be refunded.</p></div>
-          <div class="card">
+      return `${statusBar()}${museHead("more")}
+        <div class="body chat">
+          <div class="stamp">9:41 AM</div>
+          <div class="bubble muse"><p>This one needs a full look before I book it, because it can't be refunded.</p></div>
+          <div class="card review">
             ${pill("high")}
             <h4>Boston to Lisbon, round trip</h4>
             <div class="kv"><span class="muted">Dates</span><b>Mar 14 to Mar 22</b></div>
             <div class="kv"><span class="muted">Travelers</span><b>Dana, Sam</b></div>
             <div class="kv"><span class="muted">Fare</span><b>$912 total</b></div>
-            <div class="kv"><span class="muted">Refunds</span><b style="color:var(--risk)">None. Changes cost $200</b></div>
+            <div class="kv"><span class="muted">Refunds</span><b class="risk">None. Changes cost $200</b></div>
             <div class="kv"><span class="muted">Card</span><b>Visa ending 4021</b></div>
             <div class="kv"><span class="muted">If you do nothing</span><b>Not booked</b></div>
             <div class="whyfull"><b class="small">Why this needs full review</b>
@@ -215,65 +247,70 @@
               : `<div class="btns"><button class="btn" data-ask ${state.askedQ ? "disabled" : ""}>Ask a question</button><button class="btn go" data-faceid>Confirm with Face ID</button></div>`}
           </div>
           ${state.askedQ ? `<div class="bubble me"><p>Is the change fee per person?</p></div>
-          <div class="bubble muse"><span class="small muted">Muse</span><p>The $200 change fee applies per traveler. Want me to look for a refundable fare? It's $1,040.</p></div>` : ""}
-        </div>`;
+          <div class="bubble muse"><p>The $200 change fee applies per traveler. Want me to look for a refundable fare? It's $1,040.</p></div>` : ""}
+        </div>
+        <div class="composer" aria-hidden="true">${ICON.plus}<span>Message</span>${ICON.mic}</div>${tabbar("chat")}`;
     },
 
     autopilot() {
       const a = AUTOPILOT;
-      return `${statusBar()}${appbar("Your Move", "Earned autopilot · phase two")}
+      return `${statusBar()}${museHead()}${appbar("Your Move", "Earned autopilot · phase two")}
         <div class="body">
           <div class="card">
             <span class="pill low">Offer</span>
             <h4>${esc(a.title)}</h4>
-            <p class="small muted" style="margin:0">${esc(a.lead)}</p>
+            <p class="muted" style="margin:0">${esc(a.lead)}</p>
             <div class="track" role="img" aria-label="${a.track} of ${a.track} approved as is">${"<i>✓</i>".repeat(a.track)}<span class="small">${a.track} of ${a.track} approved as is</span></div>
-            <h3 class="small" style="margin:14px 0 6px">The rules Muse would follow</h3>
-            <ul class="small" style="padding-left:18px;margin:0">${a.conditions.map((c) => `<li style="margin-bottom:4px">${esc(c)}</li>`).join("")}</ul>
+            <h3 class="sect">The rules Muse would follow</h3>
+            <ul class="rules">${a.conditions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
             ${state.autopilot
-              ? `<div class="why" style="background:var(--ok-soft)"><b>Autopilot is on for household reorders.</b> Every order appears in the activity log. Turn it off any time in Controls.</div><div class="btns"><button class="btn" data-autopilot="off">Turn off</button></div>`
+              ? `<div class="why okbox"><b>Autopilot is on for household reorders.</b> Every order appears in the activity log. Turn it off any time in Controls.</div><div class="btns"><button class="btn" data-autopilot="off">Turn off</button></div>`
               : `<div class="btns"><button class="btn" data-autopilot="later">Not now</button><button class="btn go" data-autopilot="on">Turn on</button></div>`}
           </div>
           <p class="small muted" style="padding:0 4px">Purchases in general, travel and anything on your never-list are not offered for autopilot.</p>
-        </div>`;
+        </div>${tabbar("yourmove")}`;
     },
 
     log() {
-      return `${statusBar()}${appbar("Activity", "Everything Muse did, and why")}
+      return `${statusBar()}${museHead()}${appbar("Activity", "Everything Muse did, and why")}
         <div class="body">${state.log.map((e) => `
           <div class="logitem ${e.undone ? "undone" : ""}">
-            <div class="ic ${e.tier}">${e.icon}</div>
-            <div style="flex:1"><b style="font-size:14px">${esc(e.text)}</b><div class="small muted">${esc(e.why)}</div><div class="small muted">${esc(e.time)}</div></div>
+            <div class="ic ${e.tier}" aria-hidden="true">${e.icon}</div>
+            <div style="flex:1;min-width:0"><b>${esc(e.text)}</b><div class="small muted">${esc(e.why)}</div><div class="small muted">${esc(e.time)}</div></div>
             ${e.undoable && !e.undone ? `<button class="btn link" data-undo="${e.id}">Undo</button>` : e.undone ? `<span class="small muted">Undone</span>` : ""}
-          </div>`).join("")}</div>`;
+          </div>`).join("")}</div>${tabbar("yourmove")}`;
     },
 
     controls() {
-      return `${statusBar()}${appbar("Controls", "You decide how much each kind of task needs you")}
+      return `${statusBar()}<div class="sheetview">${sheetHead("Controls", "You decide how much each kind of task needs you")}
         <div class="body">
           <h3 class="sect">Task categories</h3>
-          ${SETTINGS.map((s) => `<div class="setrow"><div class="spread" style="margin-bottom:6px"><b style="font-size:14px">${esc(s.name)}</b>${s.id === "reorders" && state.autopilot ? `<span class="pill low">Autopilot</span>` : ""}</div>
+          <div class="group">
+          ${SETTINGS.map((s) => `<div class="setrow"><div class="spread" style="margin-bottom:8px"><b>${esc(s.name)}</b>${s.id === "reorders" && state.autopilot ? `<span class="pill low">Autopilot</span>` : ""}</div>
             <div class="seg" role="group" aria-label="${esc(s.name)}">${["low", "med", "high"].map((k) => `<button class="${state.tiers[s.id] === k ? "on" : ""}" aria-pressed="${state.tiers[s.id] === k}" data-tier="${s.id}:${k}">${TIERS[k].name}</button>`).join("")}</div>
             ${state.floorNote === s.id ? `<p class="floornote" role="status">${esc(s.floorNote)}</p>` : ""}</div>`).join("")}
+          </div>
           <h3 class="sect">Delivery</h3>
-          <div class="setrow spread"><label for="batchtime" style="font-size:14px;font-weight:700">Daily batch time</label><input type="time" id="batchtime" value="${state.batchTime}"></div>
-          <div class="setrow spread"><span id="critlabel" style="font-size:14px;font-weight:700">Send time-critical items right away</span><button class="toggle ${state.critical ? "on" : ""}" role="switch" aria-checked="${state.critical}" aria-labelledby="critlabel" data-critical></button></div>
+          <div class="group">
+            <div class="setrow spread"><label for="batchtime"><b>Daily batch time</b></label><input type="time" id="batchtime" value="${state.batchTime}"></div>
+            <div class="setrow spread"><b id="critlabel">Send time-critical items right away</b><button class="toggle ${state.critical ? "on" : ""}" role="switch" aria-checked="${state.critical}" aria-labelledby="critlabel" data-critical></button></div>
+          </div>
           <h3 class="sect">Never-list</h3>
-          <p class="small muted" style="margin:0">No approval or autopilot can unlock these.</p>
-          ${NEVER.map((n) => `<div class="never"><span>${esc(n)}</span><span class="small" style="font-weight:700;color:var(--risk)">Never</span></div>`).join("")}
-        </div>`;
+          <p class="small muted" style="margin:0 0 8px">No approval or autopilot can unlock these.</p>
+          <div class="group">${NEVER.map((n) => `<div class="never"><span>${esc(n)}</span><span class="nv">Never</span></div>`).join("")}</div>
+        </div></div>`;
     },
 
     spaces() {
       const waiting = SPACE.items.filter((x) => x[2]).length;
-      return `${statusBar()}${appbar(SPACE.name, "A Space you built")}
+      const emoji = ["✈️", "🚗", "🏨", "🍽️", "🅿️", "🏨"];
+      return `${statusBar()}${museHead("more")}${appbar(SPACE.name, "A Space you built")}
         <div class="body">
-          <button class="banner" data-go="deck"><span><b>${waiting} decisions waiting on you</b><br><span class="small" style="opacity:.75">Open them in Your Move</span></span><span>›</span></button>
-          <div class="space">${SPACE.items.map(([n, s, w]) => `<div class="item"><span>${esc(n)}</span><span class="small ${w ? "" : "muted"}" style="${w ? "font-weight:700;color:var(--warn)" : ""}">${esc(s)}</span></div>`).join("")}</div>
+          <button class="banner" data-go="deck"><span><b>${waiting} decisions waiting on you</b><br><span class="small">Open them in Your Move</span></span><span aria-hidden="true">›</span></button>
+          <div class="space">${SPACE.items.map(([n, s, w], k) => `<div class="item ${w ? "wait" : ""}"><span class="emo" aria-hidden="true">${emoji[k]}</span><span class="it"><b>${esc(n)}</b><span class="st">${esc(s)}</span></span></div>`).join("")}</div>
           <p class="small muted" style="padding:10px 4px">Spaces stay organized by topic. Your Move pulls out the items that need a decision, and each card links back here.</p>
-        </div>`;
-    }
-,
+        </div>${tabbar("library")}`;
+    },
 
     test() {
       const T = TEST_PLAN;
@@ -323,10 +360,10 @@
         + `<div class="btns"><button class="btn" data-deck="skip">Skip for now</button><button class="btn go" data-deck="go" ${sel ? "" : "disabled"}>Confirm</button></div>`;
     }
     return `<div class="deckcard ${behind ? "behind" : ""}" ${behind ? 'aria-hidden="true"' : 'id="topcard"'}>
-      <div class="card" style="height:100%;overflow-y:auto;margin:0">
+      <div class="card dcard" style="height:100%;overflow-y:auto;margin:0">
         <div class="spread">${pill(c.tier)}<button class="from" data-go="spaces">From: ${esc(c.space)}</button></div>
         <h4>${esc(c.title)}</h4>
-        <p class="small muted" style="margin:0">${esc(c.lead)}</p>
+        <p class="muted lead">${esc(c.lead)}</p>
         ${inner}
         <button class="btn link small" data-why="${c.id}">Details and why this pick</button>
       </div></div>`;

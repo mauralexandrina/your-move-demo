@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.1 (Dec 7, 2026): Muse design language
+
+At Maura's request, the phone screens now look as if Your Move lives inside the Muse app. This replaces the spec's "generic styling" rule (section 5.1) with a narrower one: no logo, wordmark, app icon or mascot.
+
+- **App chrome:** dark theme, round glass header buttons, a centered assistant avatar with a "Muse" name pill (a plain gradient orb, not the mascot), and a floating pill tab bar with Your Move added as a new tab with a waiting-count badge.
+- **Screens:**
+  - Deck cards get a thin gradient edge, like Muse feed cards.
+  - Card detail and Controls are bottom sheets in the style of Muse Settings.
+  - The thread uses chat bubbles and a message composer.
+  - Spaces uses emoji list rows.
+  - The lock screen uses iOS-style glass notifications with a generic app icon and a "Sent now" label in the style of iOS time-sensitive alerts.
+- **Unchanged:**
+  - All copy and data are still the spec's fictional content. Nothing comes from the reference screenshots.
+  - The page around the phone (top bar, screen list, notes panel) keeps its light presentation style.
+  - Tier colors still come with text labels, and contrast was checked for the dark theme.
+
 ## v2 (Dec 2026)
 
 Changes from the build spec, section 9, in order:
