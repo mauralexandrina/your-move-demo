@@ -52,6 +52,13 @@ button{font:inherit;cursor:pointer}
 .pill.med{background:var(--warn-soft);color:var(--warn)}
 .pill.high{background:var(--risk-soft);color:var(--risk)}
 .pill.paid{background:#efe9ff;color:#5b3cc4}
+.pill.sug{background:var(--ink);color:#fff}
+.olabels{display:flex;gap:4px;margin-top:5px}
+.opt .ot{display:flex;flex-direction:column}
+.opt span.over{color:var(--risk);font-weight:600}
+.from{all:unset;cursor:pointer;font-size:12px;color:var(--accent);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+.share{display:block;margin-top:4px}
+.btn:disabled{opacity:.4;cursor:default}
 .muted{color:var(--muted)}
 .small{font-size:12px}
 .row{display:flex;gap:8px;align-items:center}
@@ -115,6 +122,7 @@ button{font:inherit;cursor:pointer}
 .lock .clock .t{font-size:72px;font-weight:200;line-height:1}
 .lock .clock .d{font-size:16px;opacity:.85}
 .notif{background:rgba(255,255,255,.88);color:var(--ink);border-radius:18px;padding:12px 14px;margin:10px 12px;backdrop-filter:blur(10px)}
+.notif b{display:block}
 .notif .app{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
 .notif .acts{display:flex;gap:8px;margin-top:10px}
 .notif .acts button{flex:1;border:0;border-radius:10px;padding:9px;background:rgba(0,0,0,.07);font-weight:600}
@@ -128,7 +136,8 @@ button{font:inherit;cursor:pointer}
 .deckcard.gone-l{transform:translateX(-130%) rotate(-14deg);opacity:0}
 .dots{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
 .dots i{width:8px;height:8px;border-radius:50%;background:#ddd}
-.dots i.on{background:var(--ink)}
+.dots i.past{background:#9a9a9f}
+.dots i.on{background:var(--ink);transform:scale(1.25)}
 .done{text-align:center;padding:60px 20px}
 .done .big{font-size:44px}
 

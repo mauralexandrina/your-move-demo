@@ -47,11 +47,12 @@ const SCREENS = [
       h: "One deck for everything waiting on you, at most five",
       p: [
         "Medium-stakes tasks are batched into one deck with a recommended option. Two kinds of card: approve Muse's plan, or choose among options with one marked Suggested.",
-        "Swipe right to go ahead, left to skip, or use the buttons. Tap Details on any card. Your choices show up in the activity log."
+        "A short stack fits decisions: a small, bounded set that can be finished in one sitting on a phone. It is not a Stories-style feed. The format follows the shape of a decision, and it ends when nothing is waiting.",
+        "Swipe right to go ahead, left to skip, or use the buttons. Undo puts the card back on top."
       ],
       tags: ["R6 Batch with a recommendation", "R4 Deadline and default"],
-      qs: ["Sara Q3: why this format"],
-      evidence: ["Format and call to action tested separately in test mode (swipe vs list, approve vs choose)"]
+      qs: ["Sara Q3"],
+      evidence: ["Format and call to action are tested separately (see screen 11)"]
     }
   },
   {
@@ -178,21 +179,22 @@ const DECK = [
     title: "Saturday dinner for 6: pick a spot",
     lead: "Muse checked everyone's dietary notes. Two people are vegetarian.",
     options: [
-      { id: "a", name: "Marigold, 7:30 PM", sub: "$45 a person. Strong vegetarian menu. Suggested", suggested: true },
-      { id: "b", name: "Osteria Nove, 8:00 PM", sub: "$60 a person. $20 deposit a person, non-refundable", paid: false },
-      { id: "c", name: "Harbor Table, 7:00 PM", sub: "$50 a person. Sponsored placement", paid: true }
+      { id: "a", name: "Marigold, 7:30 PM", sub: "$45 a person. Strong vegetarian menu.", suggested: true },
+      { id: "b", name: "Osteria Nove, 8:00 PM", sub: "$60 a person. $20 deposit a person, non-refundable" },
+      { id: "c", name: "Harbor Table, 7:00 PM", sub: "$50 a person.", paid: true }
     ],
+    share: true,
     facts: [["Holds released", "Thu, 5 PM"], ["If you do nothing", "No booking"]],
-    why: "Marigold fits both vegetarians, is under your $50 limit and is 10 minutes from everyone. Harbor Table is a paid placement, so it is labeled and not suggested."
+    why: "Marigold fits both vegetarians, is under your $50 limit and is 10 minutes from everyone. Harbor Table is a paid placement, so it is labeled and never suggested."
   },
   {
     id: "outfit", type: "choose", tier: "med", space: "Holiday Party",
     title: "Dress for the Dec 19 party: pick one",
     lead: "All in your size, all arrive by Dec 16, all free to return.",
     options: [
-      { id: "a", name: "Navy midi, $128", sub: "Free returns 30 days. Suggested", suggested: true },
+      { id: "a", name: "Navy midi, $128", sub: "Free returns 30 days.", suggested: true },
       { id: "b", name: "Black slip dress, $96", sub: "Arrives Dec 17. Free returns" },
-      { id: "c", name: "Emerald wrap, $164", sub: "Over your $150 budget" }
+      { id: "c", name: "Emerald wrap, $164", sub: "Over your $150 budget", over: true }
     ],
     facts: [["Order by", "Dec 12"], ["If you do nothing", "Not ordered"]],
     why: "Closest to the two dresses you saved, within budget and arrives with three days to spare."

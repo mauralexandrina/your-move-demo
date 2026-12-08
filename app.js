@@ -7,7 +7,7 @@
     i: 0,
     route: "dinner",
     notifs: {},            // id -> "approved" | "skipped"
-    deckPos: 0,
+    deckOrder: DECK.map((c) => c.id),   // cards still waiting, top first
     choices: {},           // card id -> option id
     log: [
       { id: "seed1", tier: "low", icon: "↻", text: "Reordered dish soap, $9", why: "Notification. Went ahead at 6 PM after notice.", time: "Mon 6:00 PM", undoable: false },
@@ -23,6 +23,7 @@
   };
 
   const screenEl = $("#screen");
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const notesEl = $("#notes");
 
   const addLog = (entry) => {
@@ -38,7 +39,9 @@
     const r = e.ref || {};
     if (r.kind === "notif") delete state.notifs[r.id];
     if (r.kind === "autopilot") state.autopilot = false;
+    if (r.kind === "deck" && !state.deckOrder.includes(r.id)) state.deckOrder.unshift(r.id);  // card comes back on top
   };
+  const deckTop = () => DECK.find((c) => c.id === state.deckOrder[0]);
   const fmtTime = (hhmm) => {
     const [h, m] = hhmm.split(":").map(Number);
     return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
@@ -139,17 +142,18 @@
     },
 
     deck() {
-      const left = DECK.length - state.deckPos;
+      const left = state.deckOrder.length;
       if (left <= 0) {
         return `${statusBar()}${appbar("Your Move", "All caught up")}
-          <div class="body"><div class="done"><div class="big">✓</div><h3>Nothing is waiting on you</h3>
+          <div class="body"><div class="done"><div class="big" aria-hidden="true">✓</div><h3>Nothing is waiting on you</h3>
           <p class="muted small">Your choices are in the activity log, where you can undo them.</p>
           <button class="btn" data-reset-deck>Replay the deck</button></div></div>`;
       }
-      const dots = DECK.map((_, k) => `<i class="${k === state.deckPos ? "on" : ""}"></i>`).join("");
-      const cards = DECK.slice(state.deckPos, state.deckPos + 2).map((c, k) => deckCard(c, k === 1)).reverse().join("");
+      const resolved = DECK.length - left;
+      const dots = DECK.map((_, k) => `<i class="${k < resolved ? "past" : k === resolved ? "on" : ""}"></i>`).join("");
+      const cards = state.deckOrder.slice(0, 2).map((id, k) => deckCard(DECK.find((c) => c.id === id), k === 1)).reverse().join("");
       return `${statusBar()}${appbar("Your Move", `${left} waiting on you · at most 5 at a time`)}
-        <div class="body"><div class="dots">${dots}</div><div class="deckwrap" id="deckwrap">${cards}</div></div>`;
+        <div class="body"><div class="dots" role="img" aria-label="${resolved} of ${DECK.length} done">${dots}</div><div class="deckwrap" id="deckwrap">${cards}</div></div>`;
     },
 
     detail() {
@@ -237,6 +241,9 @@
     }
   };
 
+  const optLabels = (o) => `${o.suggested ? `<span class="pill sug">Suggested</span>` : ""}${o.paid ? `<span class="pill paid">Paid placement</span>` : ""}`;
+  const optRow = (o, sel, attr) => `<button class="opt ${sel ? "sel" : ""}" ${attr} aria-pressed="${sel}"><span class="radio"></span><span class="ot"><b>${esc(o.name)}</b><span class="${o.over ? "over" : ""}">${esc(o.sub)}</span>${o.suggested || o.paid ? `<span class="olabels">${optLabels(o)}</span>` : ""}</span></button>`;
+
   function deckCard(c, behind) {
     let inner;
     if (c.type === "approve") {
@@ -244,13 +251,14 @@
         <div class="btns"><button class="btn" data-deck="skip">Skip</button><button class="btn go" data-deck="go">${esc(c.go)}</button></div>`;
     } else {
       const sel = state.choices[c.id];
-      inner = c.options.map((o) => `<button class="opt ${sel === o.id ? "sel" : ""}" data-opt="${c.id}:${o.id}"><span class="radio"></span><span><b>${esc(o.name)}</b><span>${esc(o.sub)}</span></span></button>`).join("")
+      inner = c.options.map((o) => optRow(o, sel === o.id, `data-opt="${c.id}:${o.id}"`)).join("")
+        + (c.share ? `<button class="btn link small share" data-share>Share with the group</button>` : "")
         + facts(c.facts)
-        + `<div class="btns"><button class="btn" data-deck="skip">Skip for now</button><button class="btn go" data-deck="go" ${sel ? "" : "disabled style='opacity:.4'"}>Confirm</button></div>`;
+        + `<div class="btns"><button class="btn" data-deck="skip">Skip for now</button><button class="btn go" data-deck="go" ${sel ? "" : "disabled"}>Confirm</button></div>`;
     }
-    return `<div class="deckcard ${behind ? "behind" : ""}" ${behind ? "" : 'id="topcard"'}>
+    return `<div class="deckcard ${behind ? "behind" : ""}" ${behind ? 'aria-hidden="true"' : 'id="topcard"'}>
       <div class="card" style="height:100%;overflow-y:auto;margin:0">
-        <div class="spread">${pill(c.tier)}<span class="small muted">From: ${esc(c.space)}</span></div>
+        <div class="spread">${pill(c.tier)}<button class="from" data-go="spaces">From: ${esc(c.space)}</button></div>
         <h4>${esc(c.title)}</h4>
         <p class="small muted" style="margin:0">${esc(c.lead)}</p>
         ${inner}
@@ -260,7 +268,7 @@
 
   // ---------- actions ----------
   function deckAction(kind) {
-    const c = DECK[state.deckPos];
+    const c = deckTop();
     if (!c) return;
     const top = $("#topcard");
     let logId = null;
@@ -271,16 +279,17 @@
         if (!o) return;
         text = `${c.title.split(":")[0]}: ${o.name}`;
       } else text = `${c.go}: ${c.title}`;
-      logId = addLog({ tier: "med", icon: "✓", text, why: `Your Move card from ${c.space}. You approved it.` });
+      logId = addLog({ tier: "med", icon: "✓", text, why: `Your Move card from ${c.space}. You approved it.`, ref: { kind: "deck", id: c.id } });
     } else {
-      logId = addLog({ tier: "med", icon: "–", text: `Skipped: ${c.title}`, why: "Stays in Your Move until its deadline, then follows its stated default.", undoable: false });
+      addLog({ tier: "med", icon: "–", text: `Skipped: ${c.title}`, why: "Stays in Your Move until its deadline, then follows its stated default.", undoable: false });
     }
-    if (top) top.classList.add(kind === "go" ? "gone-r" : "gone-l");
-    setTimeout(() => {
-      state.deckPos++;
+    const finish = () => {
+      state.deckOrder = state.deckOrder.filter((id) => id !== c.id);
       if (kind === "go") showToast("Done. You can undo this.", logId);
       render();
-    }, 230);
+    };
+    if (top && !reduceMotion()) { top.classList.add(kind === "go" ? "gone-r" : "gone-l"); setTimeout(finish, 230); }
+    else finish();
   }
 
   function openWhy(id) {
@@ -314,7 +323,8 @@
     if (d.opt) { const [cid, oid] = d.opt.split(":"); state.choices[cid] = oid; return render(); }
     if (d.deck) return deckAction(d.deck);
     if (d.why) return openWhy(d.why);
-    if ("resetDeck" in d) { state.deckPos = 0; state.choices = {}; return render(); }
+    if ("resetDeck" in d) { state.deckOrder = DECK.map((c) => c.id); state.choices = {}; return render(); }
+    if ("share" in d) { showToast("Phase two: send the 3 options to the group chat to vote."); return render(); }
     if (d.detailOpt) { state.choices.dinner = d.detailOpt; return render(); }
     if ("faceid" in d) {
       t.textContent = "Scanning…"; t.disabled = true;
@@ -333,7 +343,7 @@
     }
     if (d.tier) { const [sid, k] = d.tier.split(":"); state.tiers[sid] = k; return render(); }
     if (d.go) { go(SCREENS.findIndex((s) => s.id === d.go)); }
-    if (d.toastUndo) { undoLog(d.toastUndo); state.toast = null; return render(); }
+    if (d.toastUndo) { undoLog(d.toastUndo); state.toast = null; clearTimeout(showToast.t); return render(); }
   });
 
   // swipe on the top deck card
@@ -355,7 +365,8 @@
     const dx = e.clientX - drag.x;
     const card = drag.card; drag = null;
     card.style.transition = ""; card.style.transform = "";
-    const c = DECK[state.deckPos];
+    const c = deckTop();
+    if (!c) return;
     if (dx > 90) {
       if (c.type === "choose" && !state.choices[c.id]) {
         const s = c.options.find((o) => o.suggested); state.choices[c.id] = s.id;
