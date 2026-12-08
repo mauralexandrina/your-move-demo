@@ -1,0 +1,32 @@
+# Changelog
+
+## v2 (Dec 2026)
+
+Changes from the build spec, section 9, in order:
+
+1. **Lock screen:** low-stakes items now arrive in one daily batch ("Your Move · Daily batch, 6:00 PM") that expands on tap. The fare alert is pinned on top as a time-critical item with "Sent now: fare hold ends at 9 PM". There's a "+ 4 decisions in Your Move" link and the line "Change batch time in Controls."
+2. **Routing:** the frequency scores are fixed (1 = routine, 3 = first time), the total shows as "Score N of 15", irreversible tasks show "Can't be undone, so it always goes to a full review.", and a footnote labels the cut-offs as a hypothesis. The tier is computed from the scores with the spec's rule.
+3. **Deck:** undo from the toast or the log brings the card back to the top of the stack. The dinner card has "Share with the group" (a phase-two toast). The dress card shows "Over your $150 budget" in red. Suggested and Paid placement are pills.
+4. **Problem screen:** added the "From interviews with 3 Muse users" quotes card and the chips-collapse animation. The hash is now `#problem` (it was `#cover`).
+5. **Card detail:** added "How Muse ranked these" (dietary fit 40%, price 25%, distance 20%, past ratings 15%, sponsored 0%) and "Paid placement never changes the ranking."
+6. **Thread review:** added "Why this needs full review" with the 13-point breakdown and a link back to routing, a working "Ask a question" reply, and a 1-second Face ID scan.
+7. **Autopilot:** added the track-record row, "8 of 8 approved as is".
+8. **Activity log:** added the seed entry "Spot-check: reorder of trash bags, $14, sent to you for review".
+9. **Controls:** Flights and hotels can't move below Your Move card, and the inline note says why. Added a Delivery section with the daily batch time and a "Send time-critical items right away" toggle.
+10. **New screen 11 (`#test`):** a planned 2x2 test (swipe stack vs inbox list, crossed with approve a default vs choose among options), with the metric, guardrails, trap card and a "Try the trap" demo. It shows no results.
+11. **Label:** the surname lives in one constant, `CONFIG.SURNAME` in `data.js`.
+12. **Everything else from v1 is kept.**
+
+### Fixes and additions beyond section 9
+- **Touch swipe fix:** on phones, a right swipe could be cancelled or read as a skip. Touch pointerup reported position 0, and the card's scroll area let the browser take over the gesture.
+- **Accessibility:** visible keyboard focus, motion off under `prefers-reduced-motion`, 44px tap targets, no text under 12px, darker label text on the soft tier colors for contrast, arrow keys ignored inside form fields, and Escape closes the detail sheet.
+- **Desktop layout:** the phone frame shrinks slightly on shorter windows so Back and Next stay visible at 1440 x 900.
+- **Tooling:** `npm test` runs a Playwright click-through and `npm run screenshots` regenerates `/screenshots`.
+
+### Judgment calls (spec section 13)
+- **v1 copy that didn't match the spec now uses the spec's facts:** "at least 6 tasks" (v1 said "4 of the 8"), no mention of a survey, and no claim that the format test was run.
+- **Screen 11 notes say "At full scale" instead of "For Meta",** so the word Meta appears only in the disclaimer.
+- **Delivery settings feed the lock screen.** The chosen batch time appears in the batch header and item copy. Turning off time-critical items holds the fare alert inside the batch.
+- **Undo reverses the action.** Undoing a lock-screen approval in the log resets that notification. Turning autopilot off adds a log entry with no undo.
+- **"Ask a question" adds a short user bubble** ("Is the change fee per person?") before Muse's canned reply.
+- **The skipped icon in the log is "↷"** instead of a dash character.

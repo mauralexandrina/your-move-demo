@@ -1,37 +1,62 @@
 # Your Move: demo prototype
 
-A clickable concept prototype for **Your Move**, a proposed Meta Muse feature that collects every task the AI agent needs from the user in one place, and sends each task to the lightest surface that is safe for its stakes.
+A clickable concept prototype for **Your Move**, a proposed feature for the Muse AI agent app. Your Move gathers every decision the agent needs from the user into one place, and sends each decision to the lightest surface that is safe for its stakes.
 
-> Student concept by Maura, HBS Product Management course, December 2026. Not affiliated with or endorsed by Meta. All people, places and amounts in the prototype are fictional.
+> Student concept, HBS Product Management course, December 2026. Not affiliated with or endorsed by Meta. All people, places, amounts and companies in the prototype are fictional.
 
-## What it shows (10 screens)
-1. **The problem:** decisions are scattered across chat, side chats, Goals, Ideas and dashboards.
-2. **Stakes set the surface:** each task is scored on money, reversibility, impact on others, time pressure and frequency, then routed.
-3. **Low stakes:** one-tap lock-screen notifications that go ahead after notice.
-4. **Medium stakes:** the Your Move deck, at most five cards, swipe or tap.
-5. **Card detail:** why this pick, paid-placement labels, and an approval that binds to the exact plan.
-6. **High stakes:** full thread review with Face ID; never defaults to yes.
-7. **Earned autopilot (phase two):** starts with reorders and subscriptions, with written conditions and spot-checks.
-8. **Activity log:** every action with its reason and an undo.
-9. **Controls:** move a category between tiers; a never-list nothing can unlock.
-10. **Works with Spaces:** Spaces organize by topic; Your Move organizes by what needs you.
+**Live demo:** https://mauralexandrina.github.io/your-move-demo/
 
-The side panel on each screen names the design rule (R1 to R7) and the course question it answers.
+Link to a single screen with its hash, for example `#deck` or `#test`.
+
+## Screens (11)
+| # | Hash | Screen | What it shows |
+|---|---|---|---|
+| 1 | `#problem` | The problem | Decisions are scattered across chat, side chats, Goals, Ideas and dashboards. Interview quotes. |
+| 2 | `#routing` | Stakes set the surface | Each task is scored 1 to 3 on money, reversibility, others, time pressure and frequency, then routed. Irreversible always goes to full review. |
+| 3 | `#lock` | Low stakes: one tap | Lock-screen notifications in one predictable daily batch. Only time-critical items are sent right away. |
+| 4 | `#deck` | Medium stakes: Your Move | A deck of at most 5 cards. Swipe or tap, and undo puts the card back. |
+| 5 | `#detail` | Card detail | Why this pick, how Muse ranked the options, paid-placement labels, and what the approval binds to. |
+| 6 | `#thread` | High stakes: full review | A non-refundable flight: score breakdown, Ask a question, Face ID. It never defaults to yes. |
+| 7 | `#autopilot` | Earned autopilot | Phase two: an offer after an 8 of 8 track record, with written conditions and spot-checks. |
+| 8 | `#log` | Activity log and undo | Every action with its surface, its reason and an undo. |
+| 9 | `#controls` | You decide the stakes | Move categories between tiers (with an irreversible floor), set delivery, and keep a never-list. |
+| 10 | `#spaces` | Works with Spaces | Spaces organize by topic, and Your Move organizes by what needs you. |
+| 11 | `#test` | How we'd test it | A planned 2x2 test of format vs call to action, with a trap-card demo. Not yet run. |
+
+The notes panel beside each screen names the design rules (R1 to R7) and the course questions it answers.
 
 ## Run it
-No build step and no dependencies. Open `index.html` in a browser, or serve the folder:
+There's no build step and the site has no runtime dependencies. Open `index.html` in a browser, or serve the folder:
 
 ```
-npx http-server .
+npm run serve        # http://127.0.0.1:8080/
 ```
 
-It is deployed with GitHub Pages from the `main` branch.
+Tooling for checks (needs Node 18+):
+
+```
+npm install
+npx playwright install chromium webkit
+npm test             # Playwright click-through of all 11 screens
+npm run screenshots  # regenerates /screenshots
+```
+
+It deploys with GitHub Pages from the `main` branch root.
 
 ## Files
 - `index.html`: page shell
-- `styles.css`: layout and phone UI
-- `data.js`: all screen content, cards and annotations (edit wording here)
-- `app.js`: rendering, interactions, swipe, undo and activity log
+- `styles.css`: layout, phone UI and accessibility rules
+- `data.js`: all screen content, cards, notes and annotations. Edit wording here. The surname in the student-concept label is `CONFIG.SURNAME` at the top.
+- `app.js`: rendering, routing rule, interactions, swipe, undo and the activity log
+- `scripts/serve.mjs`: a tiny static server with no dependencies
+- `scripts/clickthrough.mjs`: the Playwright click-through (`npm test`)
+- `scripts/screenshots.mjs`: phone (390 x 844 at 2x) and desktop (1440 x 900) PNGs per screen
+- `screenshots/`: generated images, named `01-problem-phone.png`, `01-problem-desktop.png` and so on
 
-## How it was built
-Built with Claude Code from the project's research: a task audit of a real Muse account, three user interviews, and a teardown of approval queues (Ramp, Expensify, card fraud alerts, Apple Ask to Buy). A separate test-mode prototype measured card format against call to action.
+## How it was built (Claude Code)
+The whole prototype was built with Claude Code, Anthropic's coding agent, from a written build spec. The spec draws on the project's research: a task audit of a real Muse account, three interviews with current users, and an analysis of approval queues in other products (Ramp, Expensify, card fraud alerts, Apple Ask to Buy, Amazon Subscribe & Save, Instacart, GitHub reviews).
+
+- **v1:** Claude Code built screens 1 to 10 as a plain HTML, CSS and JS site with no build step.
+- **v2:** Claude Code read the spec, summarized it back for approval, then made each change in section 9 as its own commit (see `CHANGELOG.md` and the git history). It then wrote a Playwright click-through that runs in Chromium (desktop and touch) and WebKit (iPhone), and fixed what the run found, including a touch-swipe bug. It also scanned the copy for em dashes and branding, and generated the screenshots.
+
+Every number in the prototype comes from the spec, which matches the paper's sources.
