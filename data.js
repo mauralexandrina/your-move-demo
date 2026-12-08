@@ -201,7 +201,8 @@ const LOCK_URGENT = {
 
 const DECK = [
   {
-    id: "fare", emo: "✈️", tint: "blue", type: "approve", tier: "med", space: "Winter Trip",
+    id: "fare", emo: "✈️", tint: "blue",
+    hero: { replacesLead: true, kind: "route", from: "BOS", fromName: "Boston", to: "SFO", toName: "San Francisco", when: "Jan 9 · 7:05 AM · Nonstop", price: "$214", was: "$289" }, type: "approve", tier: "med", space: "Winter Trip",
     title: "Fare dropped: Boston to San Francisco",
     lead: "Jan 9, 7:05 AM nonstop, $214 (was $289).",
     facts: [["Ceiling", "$230"], ["Fare held until", "Tonight, 9 PM"], ["If you do nothing", "Not booked"]],
@@ -209,7 +210,8 @@ const DECK = [
     paid: false
   },
   {
-    id: "job", emo: "💼", tint: "green", type: "approve", tier: "med", space: "Job Search",
+    id: "job", emo: "💼", tint: "green",
+    hero: { replacesLead: true, kind: "match", n: 6, of: 7, label: "criteria matched", chips: ["Remote", "Posted 2 days ago"] }, type: "approve", tier: "med", space: "Job Search",
     title: "Strong match: Product Manager, Northwind Health",
     lead: "Matches 6 of your 7 criteria. Remote, posted 2 days ago.",
     facts: [["Muse will send", "Resume v3 and your short note"], ["Closes", "Fri"], ["If you do nothing", "Not sent"]],
@@ -221,9 +223,9 @@ const DECK = [
     title: "Saturday dinner for 6: pick a spot",
     lead: "Two people in the group chat said they're vegetarian.",
     options: [
-      { id: "a", name: "Marigold, 7:30 PM", sub: "$45 a person. Strong vegetarian menu.", suggested: true },
-      { id: "b", name: "Osteria Nove, 8:00 PM", sub: "$60 a person. $20 deposit a person, non-refundable" },
-      { id: "c", name: "Harbor Table, 7:00 PM", sub: "$50 a person.", paid: true }
+      { id: "a", name: "Marigold, 7:30 PM", sub: "$45 a person. Strong vegetarian menu.", suggested: true, thumb: "🌼", tone: "amber" },
+      { id: "b", name: "Osteria Nove, 8:00 PM", sub: "$60 a person. $20 deposit a person, non-refundable", thumb: "🍝", tone: "red" },
+      { id: "c", name: "Harbor Table, 7:00 PM", sub: "$50 a person.", paid: true, thumb: "⚓", tone: "blue" }
     ],
     share: true,
     facts: [["Holds released", "Thu, 5 PM"], ["If you do nothing", "No booking"]],
@@ -234,15 +236,16 @@ const DECK = [
     title: "Dress for the Dec 19 party: pick one",
     lead: "All in your size, all arrive by Dec 16, all free to return.",
     options: [
-      { id: "a", name: "Navy midi, $128", sub: "Free returns 30 days.", suggested: true },
-      { id: "b", name: "Black slip dress, $96", sub: "Arrives Dec 17. Free returns" },
-      { id: "c", name: "Emerald wrap, $164", sub: "Over your $150 budget", over: true }
+      { id: "a", name: "Navy midi, $128", sub: "Free returns 30 days.", suggested: true, swatch: "#23305a" },
+      { id: "b", name: "Black slip dress, $96", sub: "Arrives Dec 17. Free returns", swatch: "#151517" },
+      { id: "c", name: "Emerald wrap, $164", sub: "Over your $150 budget", over: true, swatch: "#0e6a4c" }
     ],
     facts: [["Order by", "Dec 12"], ["If you do nothing", "Not ordered"]],
     why: "Closest to the two dresses you saved, within budget and arrives with three days to spare."
   },
   {
-    id: "rental", emo: "🚗", tint: "blue", type: "approve", tier: "med", space: "Winter Trip",
+    id: "rental", emo: "🚗", tint: "blue",
+    hero: { kind: "pair", when: "Jan 9 to Jan 14 · SFO", rows: [["Older booking", "About $1,108", "Cancel"], ["Newer booking", "Has the car seat", "Keep"]] }, type: "approve", tier: "med", space: "Winter Trip",
     title: "You have two rental cars for the same trip",
     lead: "Cancel the older booking and keep the newer one.",
     facts: [["Older booking", "About $1,108"], ["Cancellation", "Free until Dec 20"], ["If you do nothing", "Both stay booked"]],

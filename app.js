@@ -131,7 +131,7 @@
       const chips = ["Goals", "Ideas", "Side chat", "Activity log"];
       return `${statusBar()}${museHead()}<div class="body cover">
         <span class="kicker">Concept</span>
-        <h1>Your Move</h1>
+        <h1 class="grad">Your Move</h1>
         <p class="muted" style="margin:0">Muse already does the legwork. What it can't do is decide for you, and today those decisions are scattered.</p>
         <div class="card widget t-blue">
           <div class="small muted">Where one task was waiting, in a real account</div>
@@ -199,7 +199,13 @@
             ? held + items + `<button class="more" data-go="deck">+ 4 decisions in Your Move</button>`
             : `<div class="small gsum">${LOCK_NOTIFS.map((x) => esc(x.title)).join(" · ")}</div><div class="small gsum muted">Tap to open</div>`}
         </div>`;
-      return `<div class="lock">${statusBar(true)}
+      return `<div class="lock"><svg class="wall" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs><linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6f86"/><stop offset="1" stop-color="#2b3443"/></linearGradient>
+          <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4558"/><stop offset="1" stop-color="#161b24"/></linearGradient>
+          <radialGradient id="sun" cx=".7" cy=".42" r=".5"><stop offset="0" stop-color="#ffd2a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffd2a8" stop-opacity="0"/></radialGradient></defs>
+          <rect width="390" height="844" fill="url(#sun)"/>
+          <path d="M0 560 L70 500 L120 530 L190 440 L250 500 L300 470 L390 530 V844 H0Z" fill="url(#m1)" opacity=".85"/>
+          <path d="M0 640 L60 600 L130 630 L210 560 L280 620 L340 590 L390 615 V844 H0Z" fill="url(#m2)"/></svg>${statusBar(true)}
         <div class="clock"><div class="d">Tuesday, December 8</div><div class="t">9:41</div></div>
         <div class="notifs">${state.critical ? urgent : ""}${group}</div>
         <p class="small lockfoot">Change batch time in Controls.</p></div>`;
@@ -249,6 +255,7 @@
           <div class="card review widget t-red">
             ${pill("high")}
             <h4>Boston to Lisbon, round trip</h4>
+            <div class="hero">${route({ from: "BOS", fromName: "Boston", to: "LIS", toName: "Lisbon", when: "Mar 14 to Mar 22 · Round trip" })}</div>
             <div class="kv"><span class="muted">Dates</span><b>Mar 14 to Mar 22</b></div>
             <div class="kv"><span class="muted">Travelers</span><b>Dana, Sam</b></div>
             <div class="kv"><span class="muted">Fare</span><b>$912 total</b></div>
@@ -322,7 +329,7 @@
     spaces() {
       const waiting = SPACE.items.filter((x) => x[2]).length;
       const emoji = ["✈️", "🚗", "🏨", "🍽️", "🅿️", "🏨"];
-      return `${statusBar()}${museHead("more")}${appbar(SPACE.name, "A Space you built")}
+      return `${statusBar()}${museHead("more")}<div class="cover-art" aria-hidden="true"><span>✈️</span></div>${appbar(SPACE.name, "A Space you built · Jan 9 to Jan 14")}
         <div class="body">
           <button class="banner widget t-amber" data-go="deck"><span class="emo" aria-hidden="true">🗂️</span><span style="flex:1"><b>${waiting} decisions waiting on you</b><br><span class="small blue">Open them in Your Move</span></span><span class="chev" aria-hidden="true">${ICON.chev}</span></button>
           <div class="space">${SPACE.items.map(([n, s, w], k) => `<div class="item ${w ? "wait" : ""}"><span class="emo" aria-hidden="true">${emoji[k]}</span><span class="it"><b>${esc(n)}</b><span class="st">${esc(s)}</span></span></div>`).join("")}</div>
@@ -362,8 +369,23 @@
     }
   };
 
+  // Card hero visuals, drawn only from facts already on the card.
+  const route = (h) => `<div class="hroute">
+      <div class="hend"><b>${esc(h.from)}</b><span>${esc(h.fromName)}</span></div>
+      <div class="hpath" aria-hidden="true"><i></i><span>✈</span><i></i></div>
+      <div class="hend r"><b>${esc(h.to)}</b><span>${esc(h.toName)}</span></div></div>
+      <div class="hmeta"><span class="muted small">${esc(h.when)}</span>${h.price ? `<span class="hprice"><b>${esc(h.price)}</b>${h.was ? `<s>${esc(h.was)}</s>` : ""}</span>` : ""}</div>`;
+  function hero(h) {
+    if (!h) return "";
+    if (h.kind === "route") return `<div class="hero">${route(h)}</div>`;
+    if (h.kind === "match") return `<div class="hero hmatch"><span class="ring" style="--p:${(h.n / h.of) * 100}" role="img" aria-label="${h.n} of ${h.of} ${esc(h.label)}"><b>${h.n}</b><span>of ${h.of}</span></span>
+        <div><b>${esc(h.label[0].toUpperCase() + h.label.slice(1))}</b><div class="hchips">${h.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div></div></div>`;
+    if (h.kind === "pair") return `<div class="hero"><div class="muted small" style="margin-bottom:8px">${esc(h.when)}</div>${h.rows.map(([a, b, act]) => `<div class="hpair ${act === "Keep" ? "keep" : "drop"}"><span class="hcar" aria-hidden="true">🚗</span><span class="it"><b>${esc(a)}</b><span class="st">${esc(b)}</span></span><span class="hact">${esc(act)}</span></div>`).join("")}</div>`;
+    return "";
+  }
+  const thumb = (o) => o.swatch ? `<span class="thumb sw" style="--sw:${o.swatch}" aria-hidden="true"></span>` : o.thumb ? `<span class="thumb t-${o.tone || "blue"}" aria-hidden="true">${o.thumb}</span>` : "";
   const optLabels = (o) => `${o.suggested ? `<span class="pill sug">Suggested</span>` : ""}${o.paid ? `<span class="pill paid">Paid placement</span>` : ""}`;
-  const optRow = (o, sel, attr) => `<button class="opt ${sel ? "sel" : ""}" ${attr} aria-pressed="${sel}"><span class="radio"></span><span class="ot"><b>${esc(o.name)}</b><span class="${o.over ? "over" : ""}">${esc(o.sub)}</span>${o.suggested || o.paid ? `<span class="olabels">${optLabels(o)}</span>` : ""}</span></button>`;
+  const optRow = (o, sel, attr) => `<button class="opt ${sel ? "sel" : ""}" ${attr} aria-pressed="${sel}">${thumb(o)}<span class="ot"><b>${esc(o.name)}</b><span class="${o.over ? "over" : ""}">${esc(o.sub)}</span>${o.suggested || o.paid ? `<span class="olabels">${optLabels(o)}</span>` : ""}</span><span class="radio"></span></button>`;
 
   function deckCard(c, behind) {
     let inner;
@@ -382,8 +404,8 @@
         <div class="ptop"><span class="pemo" aria-hidden="true">${c.emo || "✨"}</span><div class="ptext">
           <div class="kline">${pill(c.tier)}<span class="sep" aria-hidden="true">·</span><button class="from" data-go="spaces">From: ${esc(c.space)}</button></div>
           <h4>${esc(c.title)}</h4>
-          <p class="muted lead">${esc(c.lead)}</p></div></div>
-        <div class="widget t-${c.tint || "blue"}">${inner}</div>
+          <p class="${c.hero && c.hero.replacesLead ? "sr" : "muted lead"}">${esc(c.lead)}</p></div></div>
+        <div class="widget t-${c.tint || "blue"}">${hero(c.hero)}${inner}</div>
         <div class="pfoot"><button class="btn link small" data-why="${c.id}">${ICON.info}<span>Details and why this pick</span></button></div>
       </div></div>`;
   }

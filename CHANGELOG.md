@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.4 (Dec 8, 2026): richer visuals
+
+Maura found v2.3 bland, so the screens got more visual craft. Every visual is drawn from facts already on the card, so no new numbers or claims were added.
+
+- **Card heroes:**
+  - The fare card shows a boarding-pass route (BOS to SFO, $214 with $289 struck through).
+  - The job card has a "6 of 7" match ring.
+  - The rental card shows the two bookings as Cancel and Keep.
+  - The thread review shows a BOS to LIS route.
+- **Options:** restaurant thumbnails, and dress color swatches in navy, black and emerald.
+- **Atmosphere:**
+  - a soft violet and peach glow behind the header
+  - an iridescent sheen on the pearl avatar
+  - a gradient title on the problem screen
+  - a lit primary button
+- **Scenes:** a mountain wallpaper on the lock screen, and a cover image for the Winter Trip Space.
+- **Course tags:** they now read "Course Q1" and "Course Q3". No names.
+- **Caching:** CSS and JS links carry a version number, so updates show without a hard refresh.
+
 ## v2.3 (Dec 8, 2026): closer to Muse's look
 
 Maura felt v2.2 wasn't sleek enough and didn't match Muse closely, so the phone UI was restyled against the reference screenshots. There is still no logo, wordmark, app icon or mascot, and no copy changed.

@@ -140,7 +140,8 @@ button.tab{cursor:pointer}
 .btn svg{width:18px;height:18px;flex:none}
 .btn.go{background:var(--p-blue);color:#fff}
 .btn.wide{flex:none;width:100%}
-.btns .btn.go{flex:1.7;white-space:nowrap}
+.btns .btn{flex:1 1 auto;white-space:nowrap;padding-left:16px;padding-right:16px}
+.btns .btn.go{flex-grow:1.6}
 .btn.link{background:transparent;color:var(--p-link);flex:none;padding:11px 4px;justify-content:flex-start}
 .btn:disabled{opacity:.4;cursor:default}
 .from{all:unset;cursor:pointer;font-size:12px;color:var(--p-muted);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
@@ -373,6 +374,77 @@ input[type=time]{font:inherit;font-size:15px;border:0;border-radius:10px;padding
 .trapcard{border:1px dashed #48484c;border-radius:14px;padding:10px 12px;margin-top:6px}
 .trapres{font-weight:700;margin:10px 0 0}
 .trapres.missed{color:var(--p-high)} .trapres.caught{color:var(--p-low)}
+
+/* ---------- richer visuals (v2.4) ---------- */
+/* soft ambient light behind the header, like Muse's glowing avatar area */
+.screen{isolation:isolate}
+.screen::before{content:"";position:absolute;left:0;right:0;top:0;height:340px;pointer-events:none;z-index:-1;
+  background:radial-gradient(55% 70% at 50% -8%,rgba(150,135,255,.26),rgba(150,135,255,0) 70%),
+             radial-gradient(35% 45% at 88% 4%,rgba(255,150,120,.14),rgba(255,150,120,0) 70%),
+             radial-gradient(35% 45% at 8% 10%,rgba(90,170,255,.12),rgba(90,170,255,0) 70%)}
+.screen:has(.lock)::before,.screen:has(.sheetview)::before{display:none}
+.orb{position:relative;background:radial-gradient(circle at 34% 26%,#fff 0%,#f6f1ea 22%,#e2d8cb 52%,#bfb2a1 82%,#a39583 100%),#ddd;
+  box-shadow:inset -4px -6px 10px rgba(90,70,50,.25),0 0 0 1px rgba(255,255,255,.06),0 8px 28px -6px rgba(190,175,255,.55)}
+.orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 200deg,rgba(180,160,255,0),rgba(180,160,255,.28),rgba(255,180,160,.22),rgba(150,200,255,.25),rgba(180,160,255,0));mix-blend-mode:soft-light}
+.grad{background:linear-gradient(95deg,#fff 0%,#e4ddff 45%,#ffcdb8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn.go{background:linear-gradient(180deg,#2d8dff,#1571e6);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px -8px rgba(30,120,255,.8)}
+.btn.go:disabled{box-shadow:none}
+.card{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 40px -24px rgba(0,0,0,.9)}
+.dcard{background:linear-gradient(180deg,#202024,#18181a)}
+
+/* card heroes */
+.hero{padding:12px 0 4px;border-bottom:.5px dashed rgba(255,255,255,.14);margin-bottom:2px}
+.hroute{display:flex;align-items:center;gap:10px}
+.hend{display:flex;flex-direction:column;min-width:0}
+.hend.r{text-align:right}
+.hend b{font-size:26px;font-weight:700;letter-spacing:.02em;line-height:1.05}
+.hend span{font-size:12px;color:var(--p-muted)}
+.hpath{flex:1;display:flex;align-items:center;gap:6px;color:#cfd8ff;font-size:15px}
+.hpath i{flex:1;height:0;border-top:1.5px dashed rgba(200,210,255,.35)}
+.hmeta{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.hprice{display:flex;align-items:baseline;gap:6px}
+.hprice b{font-size:20px;font-weight:700}
+.hprice s{font-size:13px;color:var(--p-muted)}
+.hmatch{display:flex;gap:14px;align-items:center}
+.ring{--p:80;width:62px;height:62px;border-radius:50%;flex:none;display:grid;place-content:center;text-align:center;line-height:1;
+  background:radial-gradient(closest-side,#16201b 78%,transparent 80% 100%),conic-gradient(#4ee09a calc(var(--p) * 1%),rgba(255,255,255,.1) 0)}
+.ring b{font-size:20px}
+.ring span{font-size:12px;color:var(--p-muted)}
+.hchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hchips span{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#e5e5ea}
+.hpair{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.22);margin-bottom:6px}
+.hpair .hcar{font-size:20px}
+.hpair .it{flex:1}
+.hpair .it b{font-size:14px}
+.hpair .hact{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.hpair.drop .hact{background:var(--p-high-bg);color:var(--p-high)}
+.hpair.drop .it b{text-decoration:line-through;text-decoration-color:rgba(255,122,112,.7)}
+.hpair.keep .hact{background:var(--p-low-bg);color:var(--p-low)}
+
+/* option thumbnails and swatches */
+.opt{align-items:center}
+.opt .ot{flex:1;min-width:0}
+.opt .radio{margin-top:0}
+.thumb{width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:24px;
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.thumb.t-amber{background:linear-gradient(145deg,#5a3d17,#2a1d0e)}
+.thumb.t-red{background:linear-gradient(145deg,#5a2320,#2a1110)}
+.thumb.t-blue{background:linear-gradient(145deg,#1f3760,#111a2c)}
+.thumb.sw{background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.28),rgba(255,255,255,0) 45%),linear-gradient(160deg,var(--sw),#000 160%)}
+.thumb.sw::after{content:"";width:16px;height:26px;border-radius:7px 7px 3px 3px;background:rgba(255,255,255,.14);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%)}
+
+/* Space cover */
+.cover-art{height:84px;margin:8px 16px 0;border-radius:18px;position:relative;overflow:hidden;flex:none;
+  background:radial-gradient(60% 120% at 80% 0%,rgba(255,200,150,.55),rgba(255,200,150,0) 60%),linear-gradient(160deg,#2b4b7e,#1b2440 60%,#2c2238)}
+.cover-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,rgba(0,0,0,.35)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 40' preserveAspectRatio='none'%3E%3Cpath d='M0 30 L60 14 L110 26 L170 6 L230 22 L290 12 L390 28 V40 H0Z' fill='%23101524' fill-opacity='.85'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.cover-art span{position:absolute;right:18px;top:14px;font-size:30px;transform:rotate(-12deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+
+.aname{position:relative;z-index:1}
+
+/* lock wallpaper */
+.lock{position:relative;isolation:isolate}
+.lock .wall{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 
 @media (max-width:1100px){
   .layout{grid-template-columns:1fr;max-width:520px}
