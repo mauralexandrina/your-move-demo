@@ -23,6 +23,15 @@ Link to a single screen with its hash, for example `#deck` or `#test`. For reade
 | 10 | `#spaces` | Works with Spaces | Spaces organize by topic, and Your Move organizes by what needs you. |
 | 11 | `#test` | How we'd test it | A planned 2x2 test of format vs call to action, with a trap-card demo. Not yet run. |
 
+## Routing lab
+**https://mauralexandrina.github.io/your-move-demo/lab.html** tests the riskiest assumption behind Your Move: that a model can judge a task's stakes well enough to pick the surface.
+
+- **The test set:** 41 fictional agent tasks (`lab-data.js`), a third of them deliberately hard, pre-scored by Claude Opus 5.5 on the five-part rubric.
+- **Routing:** the same rule as screen 2. Unsure parts round up, and never-list tasks are refused.
+- **Blind labeling:** people label each task without seeing the model's answer. They can export and import label files, so three labelers can be combined by majority, with a tie going to the safer surface.
+- **Results:** agreement, dangerous misses (the model chose a lighter surface than people), over-cautious calls, never-list catches and a people-vs-model table.
+- **Live scoring:** with your own Anthropic API key, any new task is scored live by `claude-opus-5-5` through the official SDK. The key stays in the browser tab.
+
 The phone screens follow the Muse app's design language (dark theme, avatar header, floating tab bar) so the concept reads as part of the app, but they use no Muse logo, app icon or mascot.
 
 The notes panel beside each screen names the design rules (R1 to R7) and the course questions it answers.
@@ -49,6 +58,7 @@ It deploys with GitHub Pages from the `main` branch root.
 - `index.html`: page shell
 - `styles.css`: layout, phone UI and accessibility rules
 - `data.js`: all screen content, cards, notes and annotations. Edit wording here. The surname in the student-concept label is `CONFIG.SURNAME` at the top.
+- `lab.html`, `lab.js`, `lab.css`, `lab-data.js`: the routing lab and its test set
 - `app.js`: rendering, routing rule, interactions, swipe, undo and the activity log
 - `scripts/devices.mjs`: iPhone 16, 16 Pro and 16 Pro Max sizes for the tests (Playwright has presets only up to iPhone 15)
 - `scripts/serve.mjs`: a tiny static server with no dependencies

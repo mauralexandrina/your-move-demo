@@ -555,7 +555,8 @@
     notesEl.innerHTML = `<div class="small muted">Screen ${state.i + 1} of ${SCREENS.length}</div>
       <h2>${esc(n.h)}</h2>${n.p.map((x) => `<p>${esc(x)}</p>`).join("")}
       ${n.tags.length || n.qs.length ? `<div class="tags">${n.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}${(META_VIEW ? [] : n.qs).map((t) => `<span class="tag q">${esc(t)}</span>`).join("")}</div>` : ""}
-      <h3>Evidence</h3><ul>${n.evidence.map((x) => `<li class="small">${esc(x)}</li>`).join("")}</ul>`;
+      <h3>Evidence</h3><ul>${n.evidence.map((x) => `<li class="small">${esc(x)}</li>`).join("")}</ul>
+      ${n.link ? `<a class="lablink" href="${n.link.href}">${esc(n.link.text)} →</a>` : ""}`;
   }
   function renderSteps() {
     $("#steps").innerHTML = SCREENS.map((s, k) => `<button class="${k === state.i ? "on" : ""}" data-step="${k}"><span class="n">${k + 1}</span><span class="t">${esc(s.title)}</span></button>`).join("");

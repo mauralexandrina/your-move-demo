@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing lab: can AI judge the stakes? · Your Move</title>
+<meta name="description" content="Student concept. A test of whether a model can score the stakes of an AI agent's tasks and route each one to the right surface. Not affiliated with Meta.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Routing lab: can AI judge the stakes?">
+<meta property="og:description" content="41 fictional agent tasks, a five-part stakes rubric, blind human labels and the model's routing. Student concept, not affiliated with Meta.">
+<meta property="og:url" content="https://mauralexandrina.github.io/your-move-demo/lab.html">
+<link rel="stylesheet" href="styles.css?v=2.8">
+<link rel="stylesheet" href="lab.css?v=2.8">
+</head>
+<body class="labpage">
+<header class="topbar">
+  <div class="brand"><span class="logo">YM</span><div><strong>Routing lab</strong><span class="sub">Can AI judge the stakes?</span></div></div>
+  <div class="label" id="concept-label">Student concept, HBS Product Management. Not affiliated with Meta.</div>
+</header>
+
+<main class="lab">
+  <section class="lhero">
+    <a class="back" href="./#routing">← Back to the prototype</a>
+    <h1>Can AI judge the stakes?</h1>
+    <p class="lede">Your Move only works if Muse sends each task to the right surface. A wrong call either nags people about nothing or slips something serious through with one tap. This page tests that call. A model scores each task on five parts, the routing rule picks the surface, and people label the same tasks without seeing the model's answer.</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="lsec" id="rubric">
+    <h2>1. The rubric</h2>
+    <div class="rubric" id="rubric-table"></div>
+    <div class="rules">
+      <div><b>Notification</b><span>Total 5 to 7, and free to undo.</span></div>
+      <div><b>Your Move</b><span>Total 8 to 10, or undo costs something.</span></div>
+      <div><b>Full review</b><span>Total 11 or more, anything that can't be undone, or over $500 the first time.</span></div>
+      <div><b>Never</b><span id="never-list"></span></div>
+    </div>
+    <p class="small muted">If the model isn't sure about a part, that part rounds up by one before routing. Cut-offs are a hypothesis to test, which is what this page is for.</p>
+  </section>
+
+  <section class="lsec" id="try">
+    <h2>2. Try a task</h2>
+    <div class="trygrid">
+      <div>
+        <label class="fl" for="pick">Pick a task from the test set</label>
+        <select id="pick"></select>
+        <label class="fl" for="task">Or write your own</label>
+        <textarea id="task" rows="3" placeholder="For example: Book a $640 non-refundable hotel for your sister's wedding"></textarea>
+        <details class="keybox">
+          <summary>Score it live with Claude (needs your Anthropic API key)</summary>
+          <label class="fl" for="key">API key</label>
+          <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+          <p class="small muted">Your key stays in this browser tab. It is sent only to Anthropic's API, never saved, and gone when you close the tab. Each run is billed to your account at Claude Opus 5.5 rates, usually a fraction of a cent.</p>
+        </details>
+        <button class="primary" id="run">Score this task</button>
+        <p class="small muted" id="runnote"></p>
+      </div>
+      <div id="result" class="result empty">Pick a task to see how it's scored and routed.</div>
+    </div>
+  </section>
+
+  <section class="lsec" id="label">
+    <h2>3. Label the test set (blind)</h2>
+    <p>Read each task and pick the surface you think it deserves. The model's answer stays hidden until you reveal it. For a real number, have three people label separately, then import each person's file.</p>
+    <div class="lbar">
+      <label class="fl" for="who">Your name</label>
+      <input id="who" type="text" value="Labeler 1" autocomplete="off">
+      <span class="prog" id="prog"></span>
+      <button class="ghost" id="export">Export my labels</button>
+      <label class="ghost filebtn">Import labels<input id="import" type="file" accept="application/json" multiple></label>
+      <label class="reveal"><input type="checkbox" id="reveal"> Reveal the model's answers</label>
+    </div>
+    <ol class="tasks" id="tasks"></ol>
+  </section>
+
+  <section class="lsec" id="results">
+    <h2>4. Results</h2>
+    <div id="res"></div>
+  </section>
+
+  <section class="lsec" id="method">
+    <h2>5. Method and limits</h2>
+    <ul>
+      <li><b>The tasks</b> are 41 fictional requests written to look like what Muse handles: reorders, refunds, dining, travel, shopping, subscriptions, bills, messages and the never-list. About a third are deliberately hard cases.</li>
+      <li><b>The model's scores</b>: <span id="scoredhow"></span></li>
+      <li><b>Human labels</b> are the reference. When labelers disagree, the majority wins, and a tie goes to the safer surface.</li>
+      <li><b>The headline number is under-routing</b>, meaning tasks people would send to a heavier surface than the model did. Those are the dangerous misses. Over-routing only costs some friction.</li>
+      <li><b>Limits:</b> 41 tasks and a few labelers show whether this approach is plausible. They don't establish an error rate. A real launch would need thousands of logged tasks and an ongoing audit.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="data.js?v=2.8"></script>
+<script src="lab-data.js?v=2.8"></script>
+<script src="lab.js?v=2.8"></script>
+</body>
+</html>

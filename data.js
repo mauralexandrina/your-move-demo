@@ -35,7 +35,8 @@ const SCREENS = [
         "The biggest risk is Muse misreading the stakes, for example treating a non-refundable fare as refundable. So unknowns round up a tier, and Muse checks the refund policy again at the moment you approve. If it changed, the approval is void and the card comes back (R3)."
       ],
       tags: ["Stakes set the surface"], qs: ["Course Q1"],
-      evidence: ["Same 1 to 3 scale used in the task audit and interviews", "Cut-offs are a hypothesis we would test, not a rule"]
+      evidence: ["Same 1 to 3 scale used in the task audit and interviews", "Cut-offs are a hypothesis we would test, not a rule"],
+      link: { href: "lab.html", text: "Test it: can AI judge the stakes? 41 tasks, blind labels" }
     }
   },
   {

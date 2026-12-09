@@ -43,6 +43,7 @@ button{font:inherit;cursor:pointer}
 .notes h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
 .notes ul{margin:0;padding-left:18px}
 .notes li{margin-bottom:6px}
+.notes .lablink{display:block;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
 
 .muted{color:var(--muted)}
 

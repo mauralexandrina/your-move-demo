@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.6 (Dec 9, 2026): routing lab
+
+A new page, `lab.html`, tests the assumption a Muse PM would question first: can a model judge stakes?
+
+- **The rubric and rule** are the same as screen 2, plus a round-up for unsure parts and a never-list check.
+- **The test set:** 41 fictional tasks pre-scored by Claude Opus 5.5. Hard cases include:
+  - a returnable $899 first-time purchase
+  - a $35 parking ticket that can't be refunded
+  - a group-chat message
+  - a choice with one non-refundable option
+  - three never-list items
+- **Blind labeling** with export and import, so three labelers can be combined.
+- **Results:** agreement, dangerous misses, over-cautious calls and a people-vs-model table.
+- **Live scoring** with the user's own API key through the Anthropic SDK (`claude-opus-5-5`, structured JSON output, server-side refusal fallback).
+- **Link:** screen 2's notes point to the lab.
+- **Tests:** 7 new checks for the lab, 117 in total. Live scoring with a real key hasn't been run yet.
+
 ## v2.5 (Dec 8, 2026): app-real copy and consistent examples
 
 - **No presentation text on app screens:**

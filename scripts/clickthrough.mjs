@@ -215,6 +215,29 @@ async function metaView(browserType, label) {
   await browser.close();
 }
 
+async function labPage(browserType, label) {
+  const browser = await browserType.launch();
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  const errs = [];
+  page.on("pageerror", (e) => errs.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+  const base = URL.split("#")[0].split("?")[0];
+  await page.goto(base + "lab.html"); await page.waitForTimeout(300);
+  check(`${label}: lab lists all 41 tasks`, (await page.locator(".task").count()) === 41);
+  await page.selectOption("#pick", "t22");
+  check(`${label}: lab round-up sends the unsure rental choice to Full review`, (await page.textContent("#result .rhead .tb")) === "Full review");
+  await page.selectOption("#pick", "t12");
+  check(`${label}: lab refuses never-list tasks`, (await page.textContent("#result .rhead .tb")) === "Never");
+  check(`${label}: lab hides the model's answers while labeling`, (await page.locator(".task .model").count()) === 0);
+  await page.click('[data-label="t06:high"]'); await page.click('[data-label="t38:low"]');
+  const kpis = (await page.textContent(".kpis")).replace(/\s+/g, " ");
+  check(`${label}: lab results compare labels with the model`, kpis.includes("50%") && (await page.textContent("#prog")) === "2 of 41 labeled", kpis);
+  await page.fill("#task", "Book a $640 non-refundable hotel"); await page.click("#run");
+  check(`${label}: lab asks for a key before live scoring`, (await page.textContent("#runnote")).startsWith("Add an API key"));
+  check(`${label}: lab has no console errors`, errs.length === 0, errs.join(" | "));
+  await browser.close();
+}
+
 const server = process.env.BASE_URL ? { close() {} } : await serve(PORT);
 try {
   await run("Chromium 1440x900", chromium, { viewport: { width: 1440, height: 900 } });
@@ -223,6 +246,7 @@ try {
   await run("WebKit iPhone 16 Pro Max (Safari engine)", webkit, IPHONE_16_PRO_MAX);
   await noHScroll(chromium, "Chromium");
   await metaView(chromium, "Chromium");
+  await labPage(chromium, "Chromium");
 } finally { server.close(); }
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);

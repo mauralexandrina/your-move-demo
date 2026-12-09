@@ -1,0 +1,106 @@
+/* Routing lab page. Builds on the light shell in styles.css. */
+.labpage{background:var(--bg)}
+.lab{max-width:1040px;margin:0 auto;padding:28px 24px 64px}
+.lab h1{font-size:40px;line-height:1.08;letter-spacing:-.02em;margin:10px 0 12px;font-weight:700}
+.lab h2{font-size:22px;margin:0 0 14px;letter-spacing:-.01em}
+.lab h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}
+.back{font-size:14px;color:var(--accent);text-decoration:none;font-weight:600}
+.lede{font-size:17px;color:#3a3a3f;max-width:760px;margin:0}
+.lhero{padding:8px 0 8px}
+.stats,.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px}
+.stats div,.kpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stats b,.kpis b{display:block;font-size:26px;letter-spacing:-.02em}
+.stats span,.kpis span{font-size:13px;color:var(--muted)}
+.kpis .bad{border-color:#f0c4c0;background:#fdf3f2} .kpis .bad b{color:var(--risk-ink)}
+.kpis .good b{color:var(--ok-ink)}
+.lsec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:18px}
+.lsec p{max-width:780px}
+.lsec ul{margin:0;padding-left:20px} .lsec li{margin-bottom:6px}
+
+/* rubric */
+.rubric table,.cm{border-collapse:collapse;width:100%;font-size:14px}
+.rubric th,.rubric td,.cm th,.cm td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+.rubric thead th{font-size:12px;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:14px 0 8px}
+.rules div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.rules b{display:block;margin-bottom:2px}
+.rules span{color:#444}
+
+/* tier badges */
+.tb{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.tb.low{background:var(--ok-soft);color:var(--ok-ink)}
+.tb.med{background:var(--warn-soft);color:var(--warn-ink)}
+.tb.high{background:var(--risk-soft);color:var(--risk-ink)}
+.tb.never{background:#1d1d1f;color:#fff}
+
+/* try */
+.trygrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.fl{display:block;font-size:13px;font-weight:600;margin:10px 0 6px}
+.lab select,.lab textarea,.lab input[type=text],.lab input[type=password]{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);min-height:44px}
+.lab textarea{resize:vertical}
+.keybox{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.keybox summary{cursor:pointer;font-weight:600;font-size:14px}
+#run{margin-top:4px}
+.result{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fbfaf8;min-height:180px}
+.result.empty{display:grid;place-items:center;color:var(--muted);text-align:center}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rhead .tb{font-size:14px;padding:5px 12px}
+.rtask{font-weight:600;margin:10px 0}
+.rnever{background:#1d1d1f;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
+.rbars{display:flex;flex-direction:column;gap:8px}
+.rrow{display:grid;grid-template-columns:110px 1fr 28px;gap:4px 10px;align-items:center;font-size:14px}
+.rr{grid-column:1 / -1;font-size:13px;color:var(--muted);margin:-2px 0 2px}
+.rbar{position:relative;height:8px;border-radius:4px;background:#e9e6e0;overflow:hidden}
+.rbar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:4px}
+.rbar i.up{background:repeating-linear-gradient(45deg,#f0a640 0 4px,#f7c77a 4px 8px);border-radius:0 4px 4px 0}
+.rv{font-weight:700;text-align:right}
+.rv sup{color:var(--warn-ink);font-size:11px;margin-left:1px}
+.rtotal{font-size:14px;margin:12px 0 6px}
+.rcard{display:flex;flex-direction:column;gap:3px;background:#111;color:#fff;border-radius:14px;padding:12px 14px;margin-top:10px}
+.rcard .muted{color:#9a9aa0}
+
+/* labels */
+.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 14px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
+.lbar .fl{margin:0}
+.lbar #who{width:160px}
+.prog{font-size:14px;font-weight:600;margin-right:auto}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer;font-size:15px}
+.filebtn input{display:none}
+.reveal{display:inline-flex;gap:6px;align-items:center;font-size:14px;min-height:44px}
+.tasks{margin:0;padding-left:26px}
+.task{padding:12px 0;border-bottom:1px solid var(--line)}
+.task p{margin:0 0 8px}
+.task.done p{color:#555}
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+.ch{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;min-height:40px;color:var(--ink)}
+.ch.on.low{background:var(--ok-soft);border-color:var(--ok-ink);color:var(--ok-ink);font-weight:700}
+.ch.on.med{background:var(--warn-soft);border-color:var(--warn-ink);color:var(--warn-ink);font-weight:700}
+.ch.on.high{background:var(--risk-soft);border-color:var(--risk-ink);color:var(--risk-ink);font-weight:700}
+.ch.on.never{background:#1d1d1f;border-color:#1d1d1f;color:#fff;font-weight:700}
+.model{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.diff{font-weight:700;color:var(--warn-ink)}
+
+/* results */
+.cm td{text-align:center;font-weight:700;width:18%}
+.cm td.diag{background:var(--ok-soft);color:var(--ok-ink)}
+.cm td.miss{background:var(--risk-soft);color:var(--risk-ink)}
+.cm td.over{background:var(--warn-soft);color:var(--warn-ink)}
+.dis{list-style:none;padding:0}
+.dis li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dis li .small{white-space:nowrap;display:flex;gap:4px;align-items:center}
+
+@media (max-width:760px){
+  .lab{padding:16px 14px 48px}
+  .lab h1{font-size:30px}
+  .trygrid{grid-template-columns:1fr}
+  .lsec{padding:16px}
+  .dis li{flex-direction:column;gap:4px}
+  .cm{font-size:12px}
+  .cm th,.cm td{padding:6px 4px}
+}
+/* the prototype's phone layout turns the page dark under 440px; the lab stays light */
+@media (max-width:440px){
+  html:has(.labpage),.labpage{background:var(--bg)}
+  .labpage .topbar{background:#fff;border-bottom:1px solid var(--line);padding:10px 14px}
+  .labpage .topbar .label{color:var(--muted);text-align:left}
+}
