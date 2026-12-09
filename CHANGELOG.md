@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.7 (Dec 9, 2026): no course tags
+
+- **Course tags removed:** the "Course Q1" and "Course Q3" tags are gone from the notes panel. The R1 to R7 rule tags and the topic tags (fairness, trust, who decides the stakes, differentiation) stay.
+
 ## v2.6 (Dec 9, 2026): routing lab
 
 A new page, `lab.html`, tests the assumption a Muse PM would question first: can a model judge stakes?

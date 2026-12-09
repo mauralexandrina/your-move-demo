@@ -205,13 +205,13 @@ async function metaView(browserType, label) {
   const base = URL.split("#")[0].split("?")[0];
   await page.goto(base + "?view=meta"); await page.waitForTimeout(150);
   const deck = await page.evaluate(() => location.hash === "#deck");
-  const qTags = await page.locator(".tag.q").count();
-  await page.goto(base + "?view=meta#test"); await page.waitForTimeout(150);
-  const test = await page.evaluate(() => location.hash === "#test");
-  const qTest = await page.locator(".tag.q").count();
-  await page.goto(base + "#deck"); await page.waitForTimeout(150);
+  await page.goto(base + "?view=meta#detail"); await page.waitForTimeout(150);
+  const kept = await page.evaluate(() => location.hash === "#detail");
+  const qMeta = await page.locator(".tag.q").count();
+  await page.goto(base + "#detail"); await page.waitForTimeout(150);
   const qNormal = await page.locator(".tag.q").count();
-  check(`${label}: ?view=meta opens the deck, keeps a hash, hides course tags`, deck && test && qTags === 0 && qTest === 0 && qNormal > 0, `deck ${deck}, hash ${test}, tags ${qTags}/${qTest}/${qNormal}`);
+  const course = await page.evaluate(() => SCREENS.some((s) => s.notes.qs.some((q) => /course/i.test(q))));
+  check(`${label}: ?view=meta opens the deck, keeps a hash, hides question tags; no course tags`, deck && kept && qMeta === 0 && qNormal > 0 && !course, `deck ${deck}, hash ${kept}, tags ${qMeta}/${qNormal}, course ${course}`);
   await browser.close();
 }
 
