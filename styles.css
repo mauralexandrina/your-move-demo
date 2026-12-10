@@ -194,14 +194,15 @@ button.chip{cursor:pointer;font:inherit;font-size:13px}
 .route{display:flex;flex-direction:column;gap:10px}
 .score.group{padding:12px 14px;margin:0}
 .score .total{font-size:13px;font-weight:600;white-space:nowrap;color:var(--p-muted)}
-.bars{display:grid;grid-template-columns:104px 1fr 14px;gap:8px 10px;font-size:13px;align-items:center;margin-top:10px}
+.bars{display:grid;grid-template-columns:auto 1fr 10px auto 1fr 10px;gap:7px 8px;font-size:12px;align-items:center;margin-top:8px}
+.bars .v:nth-child(6n+3){margin-right:6px}
 .bar{height:6px;border-radius:3px;background:#2f2f33;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#3d7bff,#7aa8ff)}
 .bar + .v{font-weight:600;text-align:right}
 .rankbars{grid-template-columns:150px 1fr 34px}
 .route .sect{margin:4px 2px 0}
 .tiers.group{padding:0 14px;margin:0}
-.tier{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:.5px solid var(--p-line);font-size:13px;color:var(--p-muted)}
+.tier{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:.5px solid var(--p-line);font-size:13px;color:var(--p-muted)}
 .tier:last-child{border-bottom:0}
 .tier .tt{flex:1;display:flex;flex-direction:column}
 .tier b{font-size:15px;font-weight:600;color:#fff}

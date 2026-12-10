@@ -158,12 +158,12 @@
         <div class="score group">
           <div class="spread"><b>${esc(t.label)}</b><span class="total">Score ${total(t.s)} of 15</span></div>
           <div class="bars">${Object.entries(t.s).map(([k, v]) => `<span>${k}</span><span class="bar" role="img" aria-label="${k} ${v} of 3"><i style="width:${(v / 3) * 100}%"></i></span><span class="v">${v}</span>`).join("")}</div>
-          <p class="small muted" style="margin:10px 0 0">Each part is scored 1 to 3. Others: 1 is only me, 2 is one person I know, 3 is a group or someone new. Frequency: 1 is routine, 3 is first time.</p>
         </div>
         <h3 class="sect">Sent to</h3>
         <div class="tiers group">${["low", "med", "high"].map((k) => `<div class="tier ${k} ${tier === k ? "hit" : ""}"><span class="tdot" aria-hidden="true"></span><span class="tt"><b>${TIERS[k].name}</b><span>${TIERS[k].desc}</span></span>${tier === k ? `<span class="tick" aria-hidden="true">✓</span><span class="sr">Selected tier</span>` : ""}</div>`).join("")}</div>
         ${t.s.Reversibility === 3 ? `<p class="override">Can't be undone, so it always goes to a full review.</p>` : ""}
         <p class="roundup">If Muse isn't sure about a score, it rounds up to the safer surface.</p>
+        <p class="small muted footnote">Each part is scored 1 to 3. Others: 1 is only me, 2 is one person I know, 3 is a group or someone new. Frequency: 1 is routine, 3 is first time.</p>
         <p class="small muted footnote">Cut-offs are a hypothesis we would test, not a rule.</p>
       </div>`;
     },
