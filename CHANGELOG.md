@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.8 (Dec 10, 2026): review fixes
+
+- **Thread screen:** the tab bar is hidden and the composer sits at the bottom, so "Confirm with Face ID" and the "Why this needs full review" box are no longer covered. The chat opens at the newest message, and the Dates row is gone because the route hero already shows the dates.
+- **Metrics match the paper:**
+  - North star: decision completion rate.
+  - Business metric: incremental completed purchases per weekly user, against a holdout group.
+  - Counter-metric: 7-day regret rate.
+  - The old north star wording and guardrail list are removed.
+- **Routing lab:** a line at the top says it is a test design, not yet run, and that results will come from 30 labelers.
+- **Routing screen:** the score bars sit in two columns, so the "Sent to" result shows without scrolling in the desktop frame, including the flight's Full review.
+- **Problem screen:** the Your Move chip shows from the start, so there is no empty gap under the chips.
+- **Controls:** the time-critical toggle has a 44px tap target.
+- **Favicon:** added (SVG with an ICO fallback), so first load has no 404.
+- Assets are at `?v=3.0`. 118 checks pass.
+
 ## v2.7 (Dec 9, 2026): no course tags
 
 - **Course tags removed:** the "Course Q1" and "Course Q3" tags are gone from the notes panel. The R1 to R7 rule tags and the topic tags (fairness, trust, who decides the stakes, differentiation) stay.
