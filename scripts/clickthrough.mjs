@@ -211,6 +211,8 @@ async function metaView(browserType, label) {
   await page.goto(base + "#detail"); await page.waitForTimeout(150);
   const qNormal = await page.locator(".tag.q").count();
   const course = await page.evaluate(() => SCREENS.some((s) => s.notes.qs.some((q) => /course/i.test(q))));
+  const icons = await Promise.all(["favicon.svg", "favicon.ico"].map(async (f) => (await page.request.get(base + f)).status()));
+  check(`${label}: favicon files load`, icons.every((x) => x === 200), icons.join(", "));
   check(`${label}: ?view=meta opens the deck, keeps a hash, hides question tags; no course tags`, deck && kept && qMeta === 0 && qNormal > 0 && !course, `deck ${deck}, hash ${kept}, tags ${qMeta}/${qNormal}, course ${course}`);
   await browser.close();
 }
