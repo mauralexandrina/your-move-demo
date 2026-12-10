@@ -256,15 +256,14 @@
             <span class="pill high">${TIERS.high.app}: can't be refunded</span>
             <h4>Boston to Lisbon, round trip</h4>
             <div class="hero">${route({ from: "BOS", fromName: "Boston", to: "LIS", toName: "Lisbon", when: "Mar 14 to Mar 22 · Round trip" })}</div>
-            <div class="kv"><span class="muted">Dates</span><b>Mar 14 to Mar 22</b></div>
             <div class="kv"><span class="muted">Travelers</span><b>Dana, Sam</b></div>
             <div class="kv"><span class="muted">Fare</span><b>$912 total</b></div>
             <div class="kv"><span class="muted">Refunds</span><b class="risk">None. Changes cost $200</b></div>
             <div class="kv"><span class="muted">Card</span><b>Visa ending 4021</b></div>
             <div class="kv"><span class="muted">If you do nothing</span><b>Not booked</b></div>
-            <div class="whyfull"><b class="small">Why this needs full review</b>
-              <div class="small">${breakdown}</div>
-              <button class="btn link small" data-route-go="flight">See how routing works</button></div>
+            <div class="whyfull"><div class="whyhead"><b class="small">Why this needs full review</b>
+              <button class="btn link small" data-route-go="flight">How routing works</button></div>
+              <div class="small">${breakdown}</div></div>
             ${state.flight === "ok"
               ? `<div style="text-align:center"><div class="faceid ok" aria-hidden="true">✓</div><b>Booked.</b><p class="small muted">Confirmation sent. This one is in the log, without undo.</p></div>`
               : state.flight === "scan"
@@ -274,7 +273,7 @@
           ${state.askedQ ? `<div class="bubble me"><p>Is the change fee per person?</p></div>
           <div class="bubble muse"><p>The $200 change fee applies per traveler. Want me to look for a refundable fare? It's $1,040.</p></div>` : ""}
         </div>
-        <div class="composer" aria-hidden="true">${ICON.plus}<span>Message</span>${ICON.mic}</div>${tabbar("chat")}`;
+        <div class="composer" aria-hidden="true">${ICON.plus}<span>Message</span>${ICON.mic}</div>`;
     },
 
     autopilot() {
@@ -564,6 +563,7 @@
   function render() {
     const s = SCREENS[state.i];
     screenEl.innerHTML = views[s.id]() + (state.toast ? `<div class="toast"><span>${esc(state.toast.msg)}</span>${state.toast.logId ? `<button data-toast-undo="${state.toast.logId}">Undo</button>` : ""}</div>` : "");
+    if (s.id === "thread") { const c = $(".chat", screenEl); if (c) c.scrollTop = c.scrollHeight; } // chats open at the newest message
     $("#count").textContent = `${state.i + 1} / ${SCREENS.length}`;
     $("#prev").disabled = state.i === 0;
     $("#next").textContent = state.i === SCREENS.length - 1 ? "Start over" : "Next";
