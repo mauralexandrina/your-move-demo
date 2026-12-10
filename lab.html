@@ -21,6 +21,7 @@
 <main class="lab">
   <section class="lhero">
     <a class="back" href="./#routing">← Back to the prototype</a>
+    <p class="status" role="note">Test design, not yet run. Results will come from 30 labelers.</p>
     <h1>Can AI judge the stakes?</h1>
     <p class="lede">Your Move only works if Muse sends each task to the right surface. A wrong call either nags people about nothing or slips something serious through with one tap. This page tests that call. A model scores each task on five parts, the routing rule picks the surface, and people label the same tasks without seeing the model's answer.</p>
     <div class="stats" id="stats"></div>
@@ -85,7 +86,7 @@
       <li><b>The model's scores</b>: <span id="scoredhow"></span></li>
       <li><b>Human labels</b> are the reference. When labelers disagree, the majority wins, and a tie goes to the safer surface.</li>
       <li><b>The headline number is under-routing</b>, meaning tasks people would send to a heavier surface than the model did. Those are the dangerous misses. Over-routing only costs some friction.</li>
-      <li><b>Limits:</b> 41 tasks and a few labelers show whether this approach is plausible. They don't establish an error rate. A real launch would need thousands of logged tasks and an ongoing audit.</li>
+      <li><b>Limits:</b> 41 tasks and 30 labelers show whether this approach is plausible. They don't establish an error rate. A real launch would need thousands of logged tasks and an ongoing audit.</li>
     </ul>
   </section>
 </main>

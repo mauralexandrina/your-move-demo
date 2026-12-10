@@ -5,6 +5,7 @@
 .lab h2{font-size:22px;margin:0 0 14px;letter-spacing:-.01em}
 .lab h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}
 .back{font-size:14px;color:var(--accent);text-decoration:none;font-weight:600}
+.status{display:inline-block;margin:0 0 12px;padding:7px 12px;border-radius:999px;background:#fff4d6;color:#6b4a00;border:1px solid #f0d78c;font-size:14px;font-weight:600}
 .lede{font-size:17px;color:#3a3a3f;max-width:760px;margin:0}
 .lhero{padding:8px 0 8px}
 .stats,.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px}
