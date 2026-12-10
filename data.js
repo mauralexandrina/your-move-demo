@@ -163,10 +163,10 @@ const TEST_PLAN = {
   cols: ["Swipe stack", "Inbox list"],
   rows: ["Approve a default", "Choose among options"],
   metrics: [
-    ["North Star", "decisions resolved per weekly user, and the share of waiting tasks that reach a decision before their deadline"],
-    ["Business", "completed transactions from Your Move cards"],
+    ["North star", "decision completion rate, the share of decisions resolved (approved, chosen or deliberately skipped) before their deadline"],
+    ["Business metric", "incremental completed purchases per weekly user, measured against a holdout group"],
+    ["Counter-metric", "7-day regret rate, the undos, reversals or complaints per 100 decisions"],
     ["Test metric (2x2)", "share of cards resolved within 24 hours"],
-    ["Guardrails", "undo within 24 hours, 7-day regret (reversal or complaint), notification opt-out, autopilot undo rate, spot-check failures"],
     ["Trap card", "one card per deck has a wrong detail (wrong size or wrong date), to see if people check or just approve"]
   ],
   trap: { title: "Return the navy midi", note: "Dana is keeping the navy midi and returning the black slip dress." }
